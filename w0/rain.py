@@ -4,7 +4,9 @@ The station reports running totals since 08:30: 3 hours at 06 UTC, 6 hours at 09
 Screening, as in the flood simulator's survey:
   - a value above 180 mm is dropped (IMD's September 24-hour record is 177.6 mm);
   - a running total counts only at the hour that fits its length;
-  - no rain value means 0 only if the station sent at least 4 other reports that day; otherwise the day is missing;
+  - no rain value means 0 only if the station sent at least 4 other reports that day, and at least one rain value in
+    that month; otherwise the day is missing. (The month rule was added after the first join: HAL sent no rain
+    value at all before June 2024, and silence had been read as dry.)
   - a total that falls during the day is marked, because one of its values is wrong.
 """
 import csv
@@ -35,7 +37,8 @@ def read(path, first_year=2014):
             v = (r.get(f"precipitation_{n}_hour") or "").strip() if n and t.minute == 0 else ""
             if v:
                 totals[d][n] = float(v)
-    return totals, reports
+    rain_months = {(d.year, d.month) for d in totals}
+    return totals, {d: n for d, n in reports.items() if (d.year, d.month) in rain_months}
 
 
 def day_total(d, totals, reports):

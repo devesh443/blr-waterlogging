@@ -124,3 +124,15 @@ def test_a_record_takes_its_first_day_and_the_right_rain_day():
     assert join.check(first, gauge)[k] == 5.0
     assert join.check(first, gauge, loose=True)[k] == 40.0
     assert join.check(first, gauge)[("Y", date(2024, 5, 1))] == 5.0
+
+
+def test_a_month_without_any_rain_value_is_missing_not_dry(tmp_path):
+    f = tmp_path / "s.psv"
+    head = "DATE|Year|temperature|" + "|".join(f"precipitation_{n}_hour" for n in range(3, 25, 3))
+    line = lambda day, hour, rain24="": f"{day}T{hour:02d}:00:00|{day[:4]}|25.0|||||||" + f"|{rain24}"
+    lines = [head] + [line("2024-07-02", h) for h in (6, 9, 12, 15)] + [line("2024-06-02", h) for h in (6, 9, 12, 15)]
+    f.write_text("\n".join(lines + [line("2024-06-10", 3, "12.0")]))
+    gauge = rain.read(f)
+    assert rain.day_total(date(2024, 6, 3), *gauge)[0] == 0.0
+    assert rain.day_total(date(2024, 6, 10), *gauge)[0] == 12.0
+    assert rain.day_total(date(2024, 7, 3), *gauge)[0] is None

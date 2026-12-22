@@ -122,6 +122,7 @@ Another 26 spots have 2 storms and 51 have 1.
 - **Luck.** There are more than 200 records, so the minimum asks for this figure: if they fell evenly by chance over 550 roads,
   about 11 roads would reach 3 storms. The count has 35. Chance is not even in truth: busy roads get more reports. So a spot with
   exactly 3 storms says little. Those with 5 or more are far beyond luck.
-- **Completeness.** Two separate searches overlapped enough to suggest that most pages on the permitted sites were found for 2022
-  to 2024, and about three in four for 2025. This says nothing about the closed sites.
-- **Repairs.** No drain work at these spots had a date good enough to split a record before 2026.
+- **Completeness.** Two separate searches overlapped enough to suggest that nearly all pages on the permitted sites were found
+  for 2022, about nine in ten for 2024, and about three in four for 2023 and 2025. This says nothing about the closed sites.
+- **Repairs.** No drain work at these spots had a date good enough to split a record before 2026. Undated works
+  are known at some, such as Panathur and Okalipuram.
