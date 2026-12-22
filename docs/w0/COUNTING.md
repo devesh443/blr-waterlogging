@@ -1,0 +1,62 @@
+# How the count is done
+
+Written on 22 December 2026, after the sources' terms were read and before the news archives were searched.
+`MINIMUM.md` sets the bars and stays as it is. This file only settles cases that the first readers judged
+differently, so that everyone judges them the same way.
+
+## Which sites may be used
+
+Every site's `robots.txt` and terms of use were read first. This is a strict reading by a non-lawyer.
+
+| Class | Meaning | Counted? |
+|---|---|---|
+| **A. Clear** | An open licence, or no words found against reading or citing | Yes |
+| **B. Owner decides** | The terms allow "personal", "non-commercial" or "academic" use and say nothing against automated reading or against citing facts. A public map is not plainly personal use | Counted apart |
+| **C. Closed** | The terms forbid robots, automated access, data collection or building a database, or `robots.txt` keeps AI readers out, or the terms exist but could not be read | No |
+
+**A:** thesouthfirst.com, tribuneindia.com, bangaloremail.in, newsfirstprime.com, starofmysore.com,
+mangalorean.com, varthabharati.in, worldnews24x7.tv, ibcworldnews.com, newstrailindia.com, news.mongabay.com
+(CC BY-ND 4.0), ddnews.gov.in, newsonair.gov.in, ReliefWeb, court judgments on Indian Kanoon. For most of these no terms were found, which is not the same as permission.
+
+**B:** thebengalurulive.com, scroll.in, thehansindia.com, republicworld.com, thefederal.com, asianetnews.com,
+gulfnews.com, downtoearth.org.in, india.mongabay.com, curlytales.com, pratidintime.com.
+
+**C, by their terms:** the Times of India group (with Bangalore Mirror, Economic Times and Vijaya Karnataka),
+Hindustan Times, Mint, India Today and Business Today, Business Standard, Moneycontrol, Citizen Matters, The Quint,
+News Karnataka, Oneindia, Deccan Chronicle, TV9 and News9, Times Now, IANS, ThePrint, OdishaTV, Daily Jagran,
+IBTimes India, Devdiscourse, Lokmat Times.
+
+**C, by `robots.txt`:** Deccan Herald, The News Minute, The Hindu, Indian Express, Financial Express, NDTV, News18,
+Telegraph India, Firstpost, DNA, Zee News, WION, Udayavani, Prajavani, BBC, Reuters, ETV Bharat, Siasat,
+Swarajya and others.
+
+**C, to be safe:** New Indian Express and Kannada Prabha (the search tool reports them closed to AI readers), ANI, PTI,
+Madhyamam, Daijiworld, Outlook, Free Press Journal, Public TV, The Wire.
+
+Some pages of class C were opened before their terms were read. Their records are not counted.
+
+A site met later is read the same way before its first article is opened. No text or picture is copied, and saved pages
+are deleted once the records are checked. One site forbids collecting "at scale", so at most 90 of its pages are opened.
+
+## Rulings on places
+
+- **"From A to B":** vague, unless the source puts the water at a named end, or the two ends are less than 1 km apart.
+- **A road with no junction or landmark:** vague, unless the whole road is shorter than about 1 km on the map.
+- **A flyover or underpass by name:** usable. A flyover "area" is not.
+- **A bus stop, hospital, tech park gate or mall on a named road:** usable, if it can be found on the map.
+- **A layout or neighbourhood:** never usable.
+
+## Rulings on events
+
+- **A police notice "slow traffic due to waterlogging at X":** usable, because it says water stood at X.
+- **A list of places with "slow traffic" or "avoid":** not usable, unless the same sentence says water.
+- **Water on a road that the source blames on a blocked drain or an overflowing lake in rain:** usable. Rain is the cause.
+
+## Rulings on dates
+
+- **"On Sunday night" in a dated article:** usable.
+- **"In the last three days", "over the weekend", "recent rain":** no date.
+- **The publication date alone:** no date, unless the article plainly describes that day ("today", "this morning", a live report).
+- **Overnight:** the date is the morning, with "before 08:30".
+- **A digest that repeats another paper's report with place and date:** usable, once.
+- **An undated page whose text fixes the day beyond doubt:** usable, and marked.
