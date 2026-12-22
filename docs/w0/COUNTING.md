@@ -60,3 +60,21 @@ are deleted once the records are checked. One site forbids collecting "at scale"
 - **Overnight:** the date is the morning, with "before 08:30".
 - **A digest that repeats another paper's report with place and date:** usable, once.
 - **An undated page whose text fixes the day beyond doubt:** usable, and marked.
+
+## Rulings made after the second reading
+
+Written on 22 December 2026, when every report had been read twice but **before any total by spot or by storm was
+worked out**. They settle what the second readers judged differently.
+
+- **Very long flyovers** (Electronic City, Peenya and BGS on Mysuru Road): not usable. The minimum asks for a place within
+  about 500 m, and these are 2 to 9 km long. This narrows the flyover ruling above.
+- **Outside the city:** only places in Bengaluru Urban district count. This leaves out the airport terminal road and two
+  highway spots beyond Kumbalgodu.
+- **Agency or shared text on a site we may read:** counted, because that site publishes it under its own name. The
+  count without the marked rows is given too.
+- **A dated first-hand comment on a public blog:** counted. There is one.
+- **salarnews.in** moves to class B ("personal non-commercial use").
+- **One spot, two ways to merge.** The minimum joins two names of one junction and two points on *one road* within 500 m.
+  `w0/places.py` does that by hand and is the main count. `w0/merge.py` alone joins *any* two points within 500 m, in
+  chains, which can run several central junctions together. Both are reported. **If they disagree on a bar, the
+  harsher answer stands.**
