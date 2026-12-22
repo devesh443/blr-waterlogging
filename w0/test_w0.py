@@ -1,7 +1,10 @@
 from datetime import date
 
+import count
+import join
 import merge
 import rain
+from places import SAME, SPOT
 
 
 def row(stretch, day, lat=None, lon=None, src="a", usable=True):
@@ -92,3 +95,32 @@ def test_reading_a_file(tmp_path):
                  "2020|2020-06-01T07:00:00|25|99|\n")
     totals, reports = rain.read(f)
     assert totals == {D: {3: 12.0, 24: 20.0}} and reports[D] == 3
+
+
+def full(stretch, day, time="", **k):
+    return dict(row(stretch, day, **k), time_of_day=time, site="x.in", site_class="A", why_not="")
+
+
+def test_hand_names_give_one_spot_and_no_name_leads_to_two():
+    listed = [a for others in SAME.values() for a in others]
+    assert len(listed) == len(set(listed)) and not set(listed) & set(SAME)
+    assert SPOT["KR Circle underpass"] == SPOT["KR Circle"] == "KR Circle and underpass"
+
+
+def test_load_drops_long_flyovers_and_places_outside_the_city(tmp_path):
+    import json
+    names = ["Peenya flyover, Tumakuru Road", "Mysuru Road at Kaniminike lake", "KR Circle"]
+    f = tmp_path / "r.jsonl"
+    f.write_text("\n".join(json.dumps(full(n, "2024-05-01")) for n in names))
+    assert [r["usable"] for r in count.load([f])] == [False, False, True]
+
+
+def test_a_record_takes_its_first_day_and_the_right_rain_day():
+    rows = [full("X", "2024-05-02", "evening"), full("X", "2024-05-01", "morning"), full("Y", "2024-05-02", "before 08:30")]
+    first = join.first_reports(rows)
+    assert first[("X", date(2024, 5, 1))] == (date(2024, 5, 1), False, True)
+    gauge = ({date(2024, 5, 1): {24: 40.0}, date(2024, 5, 2): {24: 5.0}}, {})
+    k = ("X", date(2024, 5, 1))
+    assert join.check(first, gauge)[k] == 5.0
+    assert join.check(first, gauge, loose=True)[k] == 40.0
+    assert join.check(first, gauge)[("Y", date(2024, 5, 1))] == 5.0
