@@ -1,29 +1,32 @@
 # Rain at the open gauges for each dated event
 
-Joined **after** the count was frozen (`COUNT.md`), by the rules written in `w0/join.py` before any value was seen.
+**Research prototype. Not an official warning.**
+
+Joined **after** the rows were frozen (`COUNT.md`), by the rules in `w0/join.py`. Two rules were tightened after the first run: a
+silent gauge is missing, not dry, and a 3-hour figure needs all eight readings.
 
 ## How to read it
 
 - **City:** the India Meteorological Department's city station. **HAL:** its station at the old airport. Both from NOAA's
   open [GHCNh archive](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly) (CC0), worked
-  into 24-hour totals to 08:30 and screened by `w0/rain.py`, as in the flood simulator's survey.
+  into 24-hour totals to 08:30 and screened by `w0/rain.py`, much as in the flood simulator's survey.
 - **Early:** the source puts the water before 08:30, so the total ending that morning is used. Otherwise it is the total
   from 08:30 that day to 08:30 the next.
-- **3 h:** the largest 3-hour step, only when all eight readings are there and agree. That is so on only
-  14 of 122 lines, so the brief's example of a 3-hour figure is out of reach with this gauge.
-- **Empty is not zero.** It means no usable value.
+- **3 h:** the largest 3-hour step, only when all eight readings are there and agree. That is so on 14 of 119 lines. So
+  the brief's example of a 3-hour figure is out of reach with this gauge.
+- **Empty is not zero.** It means the gauge sent no usable value.
 - A record appears once, on the first day it was reported.
 - **A gauge is not the road.** Most of these places are kilometres from both gauges.
 
 ## What it shows
 
-- **The gauge sees most of the storms that reach the news.** Of the 315 records of 2014 to 2025, 40 fall on days with under
-  10 mm at the city gauge and 1 on a day with no value: 13%. The minimum allows 40%. This line of bar 1 is passed.
-- **Without those 41 records,** bar 1 fails by more: 48 storms on 32 spots, 23 of them held back, against 70, 30 and 35.
-  Bar 2 still passes. With class A alone, bar 2 fails: 15 spots, 25 storms.
+- **The city gauge sees most of the storms that reach the news.** Of the 302 records of 2014 to 2025, 39 fall on days with under
+  10 mm there and 1 on a day with no value: 13%. The minimum allows 40%, so this line of bar 1 is passed.
+- **Without those 40 records,** bar 1 fails by more: 29 spots and 47 storms, 23 of them held back, against 30, 70 and 35.
+  Bar 2 still passes.
 - **"Morning" is unclear.** If it always meant rain of the night before, the share would be 12%, not 13%.
-- **The two gauges often disagree.** They stand about 6 km apart. On the 88 event days up to 2025 with a real reading at both,
-  the median gap is 12 mm. On 44 of them, half, one gauge read at least twice the other. On 4 April 2023 the city gauge
+- **The two gauges often disagree.** They stand about 6 km apart. On the 86 event days up to 2025 with a reading at both,
+  the median gap is about 12 mm. On half of them, one gauge read at least twice the other. On 4 April 2023 the city gauge
   read 0 mm while HAL read 43 mm. (HAL's values before June 2024 come from the older ISD archive, whose notice limits
   passing data on. So they are used here but not listed in the table.)
 - **This is not a rain rule.** It shows reported days only. Nothing here says how many days had as much rain and no report.
@@ -31,9 +34,9 @@ Joined **after** the count was frozen (`COUNT.md`), by the rules written in `w0/
 ## Two corrections to the flood simulator's survey
 
 - The survey said HAL has no rain in GHCNh for 2022. In fact it has **none at all before June 2024**.
-- The survey read a day without a rain value as 0 mm if the station sent other reports. For HAL that is wrong. The first
-  run of this join repeated the mistake. Now silence counts as dry only in a month with at least one rain value. No figure
-  for the city gauge from 2014 to 2025 changed.
+- The survey read a day without a rain value as 0 mm if the station sent other reports. For HAL that is wrong, and the first
+  run of this join repeated it. Here silence is always missing, never dry. No figure for the city gauge from 2014 to 2025
+  changed. Stage W2, which needs days *without* reports, must settle this with care.
 
 ## If a rain rule is ever built
 
@@ -104,13 +107,13 @@ needs new test years, 2027 onwards, or records that are not in this table.
 | 2024-05-10 | 1 | 2 |  |  | one reading contradicts another |
 | 2024-05-18 | 1 | 30 |  |  |  |
 | 2024-05-19 | 5 | 18 |  |  |  |
-| 2024-06-02 | 5 | 111 |  | 48 |  |
+| 2024-06-02 | 4 | 111 |  | 48 |  |
 | 2024-06-06 | 1 | 5 |  | 5 |  |
 | 2024-07-08 | 9 | 22 |  | 10 | HAL: at least |
 | 2024-07-15 | 2 | 9 |  | 7 |  |
 | 2024-07-31 | 8 | 28 |  | 34 |  |
 | 2024-08-05 | 9 | 40 |  | 29 |  |
-| 2024-08-12 | 5 | 0.8 |  | 1 |  |
+| 2024-08-12 | 4 | 0.8 |  | 1 |  |
 | 2024-08-12, early | 7 | 74 |  | 34 |  |
 | 2024-08-29 | 5 | 27 |  | 36 |  |
 | 2024-10-05 | 2 | 25 |  | 29 | one reading contradicts another |
@@ -126,31 +129,28 @@ needs new test years, 2027 onwards, or records that are not in this table.
 | 2024-12-01 | 1 | 19 | 7 | 29 |  |
 | 2025-03-22 | 9 | 12 |  | 9 | one reading contradicts another |
 | 2025-04-03 | 2 | 4 | 4 | 39 |  |
-| 2025-04-30 | 1 | 7 |  | 0.0 | HAL: no rain reported |
-| 2025-05-01 | 6 | 20 |  | 13 |  |
-| 2025-05-13 | 2 | 35 |  | 41 | one reading contradicts another |
-| 2025-05-16 | 2 | 12 |  | 31 | HAL: at least |
-| 2025-05-17 | 2 | 34 |  | 42 |  |
-| 2025-05-19 | 4 | 37 |  | 47 |  |
+| 2025-04-30 | 1 | 7 |  |  |  |
+| 2025-05-13 | 1 | 35 |  | 41 | one reading contradicts another |
+| 2025-05-17 | 1 | 34 |  | 42 |  |
+| 2025-05-19 | 3 | 37 |  | 47 |  |
 | 2025-05-19, early | 12 | 104 |  | 78 | impossible value dropped; at least |
 | 2025-05-20 | 8 | 14 |  | 6 | HAL: at least |
 | 2025-07-21 | 1 | 12 |  | 14 |  |
 | 2025-08-03 | 1 | 45 |  | 17 |  |
 | 2025-08-10 | 3 | 16 |  | 13 | HAL: at least |
-| 2025-09-01 | 1 |  |  | 0.0 | no value; HAL: no rain reported |
+| 2025-09-01 | 1 |  |  |  | no value |
 | 2025-09-03 | 1 | 33 |  | 16 |  |
 | 2025-09-18 | 1 | 71 |  | 27 |  |
 | 2025-10-03 | 2 | 0.8 |  | 1 |  |
 | 2025-10-08 | 1 | 0.0 |  | 5 |  |
-| 2026-04-29 | 6 | 0.0 |  |  | no rain reported |
-| 2026-05-01 | 2 | 0.0 |  | 0.0 | no rain reported; HAL: no rain reported |
-| 2026-05-18 | 4 | 26 |  | 0.0 | HAL: no rain reported |
-| 2026-05-19, early | 1 | 26 |  | 0.0 | HAL: no rain reported |
-| 2026-05-21 | 3 | 58 |  | 0.0 | HAL: no rain reported |
-| 2026-05-26 | 1 | 0.0 |  | 0.0 | no rain reported; HAL: no rain reported |
-| 2026-05-28 | 1 | 0.0 |  | 0.0 | no rain reported; HAL: no rain reported |
-| 2026-05-29 | 7 | 0.0 |  | 0.0 | no rain reported; HAL: no rain reported |
-| 2026-06-02 | 1 |  |  |  | no value |
+| 2026-04-29 | 7 |  |  |  | no value |
+| 2026-05-01 | 2 |  |  |  | no value |
+| 2026-05-18 | 4 | 26 |  |  |  |
+| 2026-05-19, early | 1 | 26 |  |  |  |
+| 2026-05-21 | 3 | 58 |  |  |  |
+| 2026-05-26 | 1 |  |  |  | no value |
+| 2026-05-28 | 1 |  |  |  | no value |
+| 2026-05-29 | 7 |  |  |  | no value |
 | 2026-06-12 | 4 |  |  |  | no value |
 | 2026-06-13 | 2 |  |  |  | no value |
 | 2026-09-15 | 20 |  |  |  | no value |
@@ -163,7 +163,7 @@ needs new test years, 2027 onwards, or records that are not in this table.
 | 2026-10-01 | 1 |  |  |  | no value |
 | 2026-10-05 | 14 |  |  |  | no value |
 | 2026-10-06, early | 6 |  |  |  | no value |
-| 2026-10-15 | 5 |  |  |  | no value |
+| 2026-10-15 | 3 |  |  |  | no value |
 | 2026-10-16 | 1 |  |  |  | no value |
 | 2026-11-06 | 3 |  |  |  | no value |
 | 2026-11-24 | 1 |  |  |  | no value |

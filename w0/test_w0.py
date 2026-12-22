@@ -62,25 +62,27 @@ D = date(2020, 6, 2)
 
 
 def test_total_and_largest_step():
-    assert rain.day_total(D, {D: {3: 0.0, 6: 10.0, 9: 50.0, 24: 52.0}}, {}) == (52.0, 40.0, "")
+    whole = {3: 0.0, 6: 10.0, 9: 50.0, 12: 50.0, 15: 50.0, 18: 51.0, 21: 52.0, 24: 52.0}
+    assert rain.day_total(D, {D: whole}) == (52.0, 40.0, "")
+    assert rain.day_total(D, {D: {3: 0.0, 6: 10.0, 9: 50.0, 24: 52.0}}) == (52.0, None, "")
 
 
 def test_impossible_value_is_dropped_and_said():
-    mm, _, note = rain.day_total(D, {D: {21: 90.0, 24: 405.0}}, {})
+    mm, _, note = rain.day_total(D, {D: {21: 90.0, 24: 405.0}})
     assert mm == 90.0 and "above 180" in note and "at least" in note
 
 
 def test_only_an_impossible_value_is_missing_not_dry():
-    assert rain.day_total(D, {D: {24: 405.0}}, {D: 8})[0] is None
+    assert rain.day_total(D, {D: {24: 405.0}})[0] is None
 
 
-def test_silence_is_dry_only_if_the_station_was_working():
-    assert rain.day_total(D, {}, {D: 4})[0] == 0.0
-    assert rain.day_total(D, {}, {D: 3})[0] is None
+def test_silence_is_missing_never_dry():
+    assert rain.day_total(D, {}) == (None, None, "missing")
+    assert rain.day_total(D, {D: {24: 0.0}})[0] == 0.0
 
 
 def test_falling_total_is_marked():
-    assert "falls" in rain.day_total(D, {D: {3: 30.0, 6: 10.0, 24: 40.0}}, {})[2]
+    assert "falls" in rain.day_total(D, {D: {3: 30.0, 6: 10.0, 24: 40.0}})[2]
 
 
 def test_which_day_a_report_takes():
@@ -93,8 +95,7 @@ def test_reading_a_file(tmp_path):
     f.write_text("Year|DATE|temperature|precipitation_3_hour|precipitation_24_hour\n"
                  "2013|2013-06-01T06:00:00|25|9|\n2020|2020-06-01T06:00:00|25|12|\n2020|2020-06-02T03:00:00|25||20\n"
                  "2020|2020-06-01T07:00:00|25|99|\n")
-    totals, reports = rain.read(f)
-    assert totals == {D: {3: 12.0, 24: 20.0}} and reports[D] == 3
+    assert rain.read(f) == {D: {3: 12.0, 24: 20.0}}
 
 
 def full(stretch, day, time="", **k):
@@ -117,22 +118,23 @@ def test_load_drops_long_flyovers_and_places_outside_the_city(tmp_path):
 
 def test_a_record_takes_its_first_day_and_the_right_rain_day():
     rows = [full("X", "2024-05-02", "evening"), full("X", "2024-05-01", "morning"), full("Y", "2024-05-02", "before 08:30")]
-    first = join.first_reports(rows)
+    first = join.first_reports(rows, count.storms_of(rows))
     assert first[("X", date(2024, 5, 1))] == (date(2024, 5, 1), False, True)
-    gauge = ({date(2024, 5, 1): {24: 40.0}, date(2024, 5, 2): {24: 5.0}}, {})
+    gauge = {date(2024, 5, 1): {24: 40.0}, date(2024, 5, 2): {24: 5.0}}
     k = ("X", date(2024, 5, 1))
     assert join.check(first, gauge)[k] == 5.0
     assert join.check(first, gauge, loose=True)[k] == 40.0
     assert join.check(first, gauge)[("Y", date(2024, 5, 1))] == 5.0
 
 
-def test_a_month_without_any_rain_value_is_missing_not_dry(tmp_path):
-    f = tmp_path / "s.psv"
-    head = "DATE|Year|temperature|" + "|".join(f"precipitation_{n}_hour" for n in range(3, 25, 3))
-    line = lambda day, hour, rain24="": f"{day}T{hour:02d}:00:00|{day[:4]}|25.0|||||||" + f"|{rain24}"
-    lines = [head] + [line("2024-07-02", h) for h in (6, 9, 12, 15)] + [line("2024-06-02", h) for h in (6, 9, 12, 15)]
-    f.write_text("\n".join(lines + [line("2024-06-10", 3, "12.0")]))
-    gauge = rain.read(f)
-    assert rain.day_total(date(2024, 6, 3), *gauge)[0] == 0.0
-    assert rain.day_total(date(2024, 6, 10), *gauge)[0] == 12.0
-    assert rain.day_total(date(2024, 7, 3), *gauge)[0] is None
+def test_storms_are_city_wide_even_when_one_class_is_counted_alone():
+    rows = [full("X", "2022-09-05"), dict(full("Y", "2022-09-06"), site_class="B"), full("X", "2022-09-07")]
+    storm = count.storms_of(rows)
+    assert len(count.by_hand([r for r in rows if r["site_class"] == "A"], storm)) == 1
+
+
+def test_a_site_whose_terms_cannot_be_read_is_not_counted(tmp_path):
+    import json
+    f = tmp_path / "r.jsonl"
+    f.write_text(json.dumps(dict(full("X", "2024-05-01", src="https://newsfirstprime.com/a"), site="newsfirstprime.com")))
+    assert count.load([f])[0]["site_class"] == "C"

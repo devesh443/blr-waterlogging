@@ -13,16 +13,15 @@ from collections import Counter, defaultdict
 from datetime import date
 
 import rain
-from count import by_hand, load
-from merge import FIRST, LAST, bars, storm_ids
+from count import by_hand, load, storms_of
+from merge import FIRST, LAST, bars
 
 LOW_MM = 10.0
 
 
-def first_reports(rows):
+def first_reports(rows, storm):
     """For each record: its first day, and whether any row of that day puts the water before 08:30, or in the morning."""
     rows = [r for r in rows if r["usable"]]
-    storm = storm_ids(date.fromisoformat(r["event_date"]) for r in rows)
     got = defaultdict(list)
     for r in rows:
         d = date.fromisoformat(r["event_date"])
@@ -37,7 +36,7 @@ def first_reports(rows):
 
 def check(first, gauge, loose=False):
     """Values per record at one gauge. loose: 'morning' also takes the total that ended that morning."""
-    return {k: rain.day_total(rain.day_for_report(d, morning if loose else early), *gauge)[0]
+    return {k: rain.day_total(rain.day_for_report(d, morning if loose else early), gauge)[0]
             for k, (d, early, morning) in first.items()}
 
 
@@ -51,11 +50,12 @@ def say(name, mm):
 
 def main(city, hal, paths):
     rows = load(paths)
+    storm = storms_of(rows)
     city, hal = rain.read(city), rain.read(hal)
     for name, classes in (("A only", "A"), ("A and B", "AB")):
         part = [r for r in rows if r["site_class"] in classes]
-        first = first_reports(part)
-        assert set(first) == set(by_hand(part))
+        first = first_reports(part, storm)
+        assert set(first) == set(by_hand(part, storm))
         keep = say(name + ", city gauge", check(first, city))
         print("   bars after dropping low and missing:", bars(dict.fromkeys(keep)))
         say(name + ", city gauge, 'morning' = night before", check(first, city, loose=True))
@@ -66,12 +66,12 @@ def main(city, hal, paths):
 
     part = [r for r in rows if r["site_class"] in "AB" and r["usable"]]
     days = Counter()
-    for (_, _), (d, early, _) in first_reports(part).items():
+    for (_, _), (d, early, _) in first_reports(part, storm).items():
         days[(d, early)] += 1
     print("\nevent day | water before 08:30 | records | city mm, largest 3 h, note | HAL mm, largest 3 h, note")
     for (d, early), n in sorted(days.items()):
         e = rain.day_for_report(d, early)
-        c, h = rain.day_total(e, *city), rain.day_total(e, *hal)
+        c, h = rain.day_total(e, city), rain.day_total(e, hal)
         print(d, "|", "yes" if early else "no", "|", n, "|", *c, "|", *h)
 
 

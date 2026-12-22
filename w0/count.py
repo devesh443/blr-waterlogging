@@ -9,17 +9,28 @@ import sys
 from collections import Counter, defaultdict
 from datetime import date
 
-from merge import FIRST, LAST, bars, records, storm_ids
+import merge
+from merge import FIRST, LAST, bars, storm_ids
 from places import OUTSIDE, SPOT, TOO_LONG
 
 AGENCY = re.compile(r"\bPTI\b|\bANI\b|\bIANS\b|Kannada Prabha|syndicat|agency", re.I)
+
+# Corrections after the freeze, each from a rule that was fixed before the count. See docs/w0/COUNT.md.
+MOVED = {
+    "salarnews.in": "B",       # "personal non-commercial use"
+    "newsfirstprime.com": "C",  # names terms of use that cannot be found to read
+    "urbanacres.in": "C",      # refused our reader; 2026 only
+    "ddnews.gov.in": "B",      # nearest to personal use; 2026 only
+}
+NO_DAY = "https://newsonair.gov.in/karnataka-deputy-cm-d-k-shivakumar-orders-urgent-drainage-cleanup"  # no date on the page
 
 
 def load(paths):
     rows = [json.loads(line) for p in paths for line in open(p) if line.strip()]
     for r in rows:
-        if r["site"] == "salarnews.in":
-            r["site_class"] = "B"
+        r["site_class"] = MOVED.get(r["site"], r["site_class"])
+        if r["usable"] and r["src"].startswith(NO_DAY):
+            r["usable"], r["why_not"] = False, "no date"
         r["agency"] = bool(AGENCY.search(" ".join(str(r.get(k, "")) for k in ("note", "flag", "reason", "why_day"))))
         if r["usable"] and r["stretch"] in TOO_LONG:
             r["usable"], r["why_not"] = False, "vague place"
@@ -29,18 +40,29 @@ def load(paths):
     return rows
 
 
-def by_hand(rows):
+def storms_of(rows):
+    """Storms are city-wide, so they come from the usable rows of every site that may be counted, whatever the class."""
+    return storm_ids(date.fromisoformat(r["event_date"]) for r in rows if r["usable"] and r["site_class"] in "AB")
+
+
+def by_hand(rows, storm):
     """Records with the hand-made spot names alone."""
-    rows = [r for r in rows if r["usable"]]
-    storm = storm_ids(date.fromisoformat(r["event_date"]) for r in rows)
     out = defaultdict(set)
     for r in rows:
-        out[(r["stretch"], storm[date.fromisoformat(r["event_date"])])].add(r["src"])
+        if r["usable"]:
+            out[(r["stretch"], storm[date.fromisoformat(r["event_date"])])].add(r["src"])
     return dict(out)
+
+
+def by_distance(rows, storm):
+    """Records after joining any two points within 500 m, in chains."""
+    placed = merge.merge_places([r for r in rows if r["usable"]])
+    return by_hand([{**r, "stretch": r["place_id"]} for r in placed], storm)
 
 
 def main(paths):
     rows = load(paths)
+    storm = storms_of(rows)
     sets = {
         "A only": [r for r in rows if r["site_class"] == "A"],
         "A and B": [r for r in rows if r["site_class"] in "AB"],
@@ -48,14 +70,14 @@ def main(paths):
     }
     got = {}
     for name, part in sets.items():
-        got[name + ", by hand"] = bars(by_hand(part))
-        got[name + ", by distance"] = bars(records(part))
+        got[name + ", by hand"] = bars(by_hand(part, storm))
+        got[name + ", by distance"] = bars(by_distance(part, storm))
     for k in next(iter(got.values())):
         print(f"{k:24}", *(f"{v[k]:>8.2f}" if isinstance(v[k], float) else f"{str(v[k]):>8}" for v in got.values()))
     print("columns:", *got, sep="\n  ")
 
     for name in ("A only", "A and B"):
-        part, recs = sets[name], by_hand(sets[name])
+        part, recs = sets[name], by_hand(sets[name], storm)
         print(f"\n== {name}: rows usable, vague, no date, other, by year of the event (or of the page)")
         t = defaultdict(Counter)
         for r in part:

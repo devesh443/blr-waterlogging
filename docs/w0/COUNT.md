@@ -1,16 +1,23 @@
-# The count, frozen before any rain was looked at
+# The count
 
-Frozen on 22 December 2026. `MINIMUM.md` has the bars, `COUNTING.md` the rulings, both committed earlier.
+**Research prototype. Not an official warning.** "Reported" never means "flooded only then", and no report never means no
+water.
+
+The rows were frozen on 22 December 2026 (commit a449103), before any rain was looked at. An independent review then found
+errors in how they were added up. This page has the corrected figures. The bars are in `MINIMUM.md`, the rulings in
+`COUNTING.md`.
 
 ## How it was done
 
-1. Ten readers searched the permitted sites, by year and by site: about 850 pages.
-2. Three other readers opened each page again and judged every place on it, with a map.
+1. Ten readers searched the permitted sites, by year and by site. They found rows on about 850 pages.
+2. Three other readers opened each permitted page again and judged the places on it, with a map.
 3. Spots were given one name by hand, and dates were merged into storms, by script (`w0/count.py`).
 4. Four more readers read a random 74 pages **blind**, without seeing what had been recorded.
+5. Three reviewers tried to break the result, one of them with their own code.
 
-The row files stay out of this public repository, because many rows come from sites whose terms the owner has still to
-rule on (class B). The owner has the list. SHA-256 of the three frozen files:
+**A storm** here is one or more days in a row with a usable report somewhere in the city. **A record** is one spot in one storm.
+
+The row files are not in this public repository. The owner has the list. SHA-256 of the three frozen files:
 
 ```
 7c802b1367b50cf91c03f517140bbf8306b525aa0a3b1a0ece9efd4fbde771f8
@@ -20,28 +27,45 @@ b337f3becb1033243599b35d7e21b22f3f425cdb05449bd8a95aadc708deddd7
 
 ## Against the bars, 2014 to 2025
 
-"By hand" follows the minimum's wording. "By distance" joins any two points within 500 m. The harsher answer stands.
+Class A: no terms found against our use. Class B: the terms allow "personal" or "non-commercial" use. "By hand" follows the
+minimum's wording. "By distance" joins any two points within 500 m. The harsher answer stands.
 
 | | Bar 1 needs | Bar 2 needs | A and B, by hand | A and B, by distance | A only, by hand | A only, by distance |
 |---|---|---|---|---|---|---|
-| Spots with 3 or more storms, in 2 or more years | 30 | 20 | 35 | 35 | 18 | 22 |
-| Of those, with 5 or more storms | 15 | - | 16 | 17 | 6 | 7 |
-| Storms on those spots | 70 | 20 | 64 | 66 | 29 | 31 |
-| Of those, in held-back years | 35 | - | 31 | 31 | 14 | 15 |
-| Years with such storms | 8 | 5 | 11 | 11 | 5 | 6 |
-| Held-back years among them | 4 | - | 6 | 6 | 2 | 3 |
-| Largest share of storms from one year | 33% | - | 27% | 26% | 38% | 35% |
-| Largest share of records from one storm | - | 25% | 7% | 7% | 8% | 9% |
+| Spots with 3 or more storms, in 2 or more years | 30 | 20 | 32 | 32 | 15 | 18 |
+| Of those, with 5 or more storms | 15 | - | 14 | 15 | 5 | 6 |
+| Storms on those spots | 70 | 20 | 64 | 66 | 26 | 27 |
+| Of those, in held-back years | 35 | - | 31 | 31 | 13 | 13 |
+| Years with such storms | 8 | 5 | 11 | 11 | 5 | 5 |
+| Held-back years among them | 4 | - | 6 | 6 | 2 | 2 |
+| Largest share of storms from one year | 33% | - | 27% | 26% | 42% | 41% |
+| Largest share of records from one storm | - | 25% | 7% | 8% | 8% | 8% |
 | **Bar 1,** before the rain check |  |  | **fail** | **fail** | **fail** | **fail** |
-| **Bar 2** |  |  | **pass** | **pass** | **fail** | **pass** |
+| **Bar 2** |  |  | **pass** | **pass** | **fail** | **fail** |
 
-**With both classes, bar 2 is passed and bar 1 is missed. With class A alone, bar 2 is missed by the harsher count.**
+In all: 302 records at 115 spots in 77 storms with both classes, and 142 records at 80 spots in 37 storms with class A alone.
 
-In all: 315 records at 113 spots in 77 storms with both classes, and 158 records at 82 spots in 41 storms with class A alone.
+**Class A with Asianet's two sites, and no other class B site: 28 spots, 52 storms. Bar 2 passes.**
+
+## What was corrected after the freeze
+
+The rows did not change. How they are added up did, by rules fixed before the count. The rain had been seen by then, so each
+change is listed. **None raised the number of qualifying spots or storms, and most lowered it.** The answer
+for each class stays the same. (Class A "by distance" went from pass to fail. By hand it had failed already.)
+
+| Correction | Rule |
+|---|---|
+| newsfirstprime.com moved from class A to C. It names terms of use that cannot be found to read | `COUNTING.md`: terms that could not be read mean class C |
+| Two more sites moved, urbanacres.in to C and ddnews.gov.in to B. Records of 2026 only | `COUNTING.md` |
+| Three rows of one page dropped. The page has no date | `MINIMUM.md`: a date is needed |
+| Four spots taken out of a wider group, because they lie over 500 m from the rest | `MINIMUM.md`: 500 m on one road |
+| Storms for class A now come from all sites. A day reported only on a class B site had split one storm in two | `MINIMUM.md`: "anywhere in the city" |
+
+At the freeze, A and B had 35 spots and 64 storms, and class A had 18 spots and 29 storms.
 
 ## By year, both classes
 
-A row is one place on one page. A record is one spot in one storm.
+A row is one place on one page.
 
 | Year | Usable rows | Vague place | No date | Fails for another reason | Records | Storms | Records, A only |
 |---|---|---|---|---|---|---|---|
@@ -53,76 +77,78 @@ A row is one place on one page. A record is one spot in one storm.
 | 2019 | 1 | 4 | 0 | 5 | **1** | 1 | 1 |
 | 2020 (held back) | 3 | 31 | 3 | 9 | **3** | 1 | 0 |
 | 2021 | 8 | 43 | 7 | 27 | **4** | 4 | 1 |
-| 2022 (held back) | 85 | 195 | 20 | 27 | **52** | 11 | 12 |
+| 2022 (held back) | 85 | 195 | 20 | 27 | **52** | 11 | 11 |
 | 2023 | 103 | 109 | 13 | 27 | **66** | 17 | 46 |
-| 2024 (held back) | 185 | 225 | 13 | 57 | **119** | 18 | 69 |
-| 2025 | 112 | 162 | 40 | 47 | **59** | 14 | 26 |
-| 2026 | 146 | 140 | 29 | 17 | **93** | 15 | 43 |
+| 2024 (held back) | 175 | 222 | 16 | 55 | **117** | 18 | 66 |
+| 2025 | 98 | 150 | 33 | 39 | **48** | 14 | 14 |
+| 2026 | 132 | 122 | 26 | 16 | **91** | 14 | 32 |
 
-**2014 to 2021 is almost empty.** That is where the closed sites and the state's reports would matter, not proof of fewer
-floods. 2026 is counted apart, as the minimum says.
+**2014 to 2021 is almost empty.** The closed sites and the state's reports would matter there. It is not proof of fewer floods.
+2026 is counted apart, as the minimum says.
 
 ## By spot, 3 or more storms, 2014 to 2025
 
-"Reported in", never "flooded only in". This is not a ranking of the worst roads.
+In order of name. More storms can simply mean more reporters.
 
 | Spot | Storms | By year | Storms, A only |
 |---|---|---|---|
-| Shivananda Circle and underpass | **22** | 2017: 2, 2020: 1, 2022: 6, 2023: 6, 2024: 5, 2025: 2 | 6 |
-| Okalipuram underpass | **20** | 2018: 1, 2020: 1, 2022: 6, 2023: 4, 2024: 7, 2025: 1 | 6 |
-| Hebbal flyover | **13** | 2020: 1, 2023: 1, 2024: 10, 2025: 1 | 10 |
-| Silk Board junction | **11** | 2016: 1, 2022: 3, 2023: 1, 2024: 3, 2025: 3 | 5 |
-| Anil Kumble Circle, MG Road | **9** | 2021: 1, 2022: 1, 2023: 2, 2024: 4, 2025: 1 | 4 |
-| Panathur railway underpass | **9** | 2023: 4, 2024: 3, 2025: 2 | 6 |
-| Anand Rao Circle and underpass | **8** | 2014: 1, 2022: 5, 2023: 1, 2025: 1 | 2 |
-| Nagawara junction and flyover | **8** | 2022: 1, 2023: 1, 2024: 6 | 4 |
-| KR Circle and underpass | **7** | 2022: 2, 2023: 2, 2024: 1, 2025: 2 | 3 |
-| Mekhri Circle | **6** | 2022: 2, 2023: 1, 2024: 1, 2025: 2 | 4 |
-| Kogilu Cross | **5** | 2021: 1, 2023: 1, 2024: 1, 2025: 2 | 2 |
-| Nayandahalli junction | **5** | 2017: 1, 2022: 2, 2023: 1, 2025: 1 | 3 |
-| Outer Ring Road at Ecospace | **5** | 2022: 2, 2023: 1, 2024: 1, 2025: 1 | 3 |
-| Outer Ring Road at Kasturi Nagar | **5** | 2023: 3, 2024: 1, 2025: 1 | 5 |
-| Town Hall and Corporation Circle | **5** | 2022: 3, 2025: 2 | 2 |
-| Windsor Manor underpass | **5** | 2022: 1, 2023: 1, 2024: 3 | 3 |
-| Ballari Road at Hunasamaranahalli | **4** | 2024: 3, 2025: 1 | 3 |
-| Ballari Road, Sanjaynagar Cross to CBI flyover | **4** | 2024: 4 | 2 |
-| Bhadrappa Layout / Devinagar railway underpass | **4** | 2023: 1, 2024: 3 | 3 |
-| Cantonment railway underpass | **4** | 2023: 2, 2024: 2 | 3 |
-| Hosur Road at Rupena Agrahara | **4** | 2023: 1, 2024: 1, 2025: 2 | 4 |
-| Hosur Road at Veerasandra | **4** | 2015: 1, 2024: 1, 2025: 2 | 1 |
-| Mysuru Road at Gali Anjaneya temple | **4** | 2022: 1, 2023: 1, 2024: 2 | 2 |
-| Nrupathunga Road | **4** | 2022: 1, 2023: 3 | 0 |
-| Sultanpet Main Road | **4** | 2022: 2, 2024: 2 | 1 |
-| Cauvery Junction underpass (Magic Box) | **3** | 2023: 1, 2024: 2 | 0 |
-| Domlur flyover | **3** | 2024: 1, 2025: 2 | 1 |
-| Kalyan Nagar, Outer Ring Road | **3** | 2023: 1, 2024: 1, 2025: 1 | 2 |
-| Kodigehalli railway underpass | **3** | 2021: 1, 2024: 2 | 2 |
-| Kuvempu Circle, Outer Ring Road | **3** | 2023: 1, 2025: 2 | 1 |
-| Madiwala underpass (Ayyappa temple) | **3** | 2024: 2, 2025: 1 | 2 |
-| Mysuru Road at KR Market | **3** | 2024: 2, 2025: 1 | 1 |
-| SJP Road | **3** | 2024: 2, 2025: 1 | 2 |
-| Sakra Hospital Road | **3** | 2023: 1, 2024: 2 | 3 |
-| Sankey Road underpass (Seven Ministers Quarters) | **3** | 2017: 1, 2023: 1, 2024: 1 | 2 |
-| Varthur Kodi junction | **3** | 2023: 1, 2024: 1, 2025: 1 | 2 |
+| Anand Rao Circle and underpass | 7 | 2014: 1, 2022: 5, 2023: 1 | 1 |
+| Anil Kumble Circle, MG Road | 9 | 2021: 1, 2022: 1, 2023: 2, 2024: 4, 2025: 1 | 4 |
+| Ballari Road at Hunasamaranahalli | 4 | 2024: 3, 2025: 1 | 3 |
+| Ballari Road, Sanjaynagar Cross to CBI flyover *(one year only, so not in the 32)* | 4 | 2024: 4 | 2 |
+| Bhadrappa Layout / Devinagar railway underpass | 4 | 2023: 1, 2024: 3 | 3 |
+| Cantonment railway underpass | 4 | 2023: 2, 2024: 2 | 3 |
+| Cauvery Junction underpass (Magic Box) | 3 | 2023: 1, 2024: 2 | 0 |
+| Hebbal flyover | 13 | 2020: 1, 2023: 1, 2024: 10, 2025: 1 | 10 |
+| Hosur Road at Rupena Agrahara | 4 | 2023: 1, 2024: 1, 2025: 2 | 4 |
+| Hosur Road at Veerasandra | 4 | 2015: 1, 2024: 1, 2025: 2 | 1 |
+| KR Circle and underpass | 6 | 2022: 2, 2023: 2, 2024: 1, 2025: 1 | 2 |
+| Kodigehalli railway underpass | 3 | 2021: 1, 2024: 2 | 1 |
+| Kogilu Cross | 4 | 2021: 1, 2023: 1, 2024: 1, 2025: 1 | 1 |
+| Kuvempu Circle, Outer Ring Road | 3 | 2023: 1, 2025: 2 | 1 |
+| Madiwala underpass (Ayyappa temple) | 3 | 2024: 2, 2025: 1 | 2 |
+| Mekhri Circle | 5 | 2022: 2, 2023: 1, 2024: 1, 2025: 1 | 3 |
+| Mysuru Road at Gali Anjaneya temple | 4 | 2022: 1, 2023: 1, 2024: 2 | 2 |
+| Mysuru Road at KR Market | 3 | 2024: 2, 2025: 1 | 1 |
+| Nagawara junction and flyover | 7 | 2022: 1, 2023: 1, 2024: 5 | 3 |
+| Nayandahalli junction | 5 | 2017: 1, 2022: 2, 2023: 1, 2025: 1 | 2 |
+| Nrupathunga Road | 4 | 2022: 1, 2023: 3 | 0 |
+| Okalipuram underpass | 18 | 2018: 1, 2020: 1, 2022: 6, 2023: 4, 2024: 6 | 4 |
+| Outer Ring Road at Ecospace | 5 | 2022: 2, 2023: 1, 2024: 1, 2025: 1 | 2 |
+| Outer Ring Road at Kasturi Nagar | 5 | 2023: 3, 2024: 1, 2025: 1 | 5 |
+| Panathur railway underpass | 9 | 2023: 4, 2024: 3, 2025: 2 | 6 |
+| SJP Road | 3 | 2024: 2, 2025: 1 | 2 |
+| Sakra Hospital Road | 3 | 2023: 1, 2024: 2 | 3 |
+| Sankey Road underpass (Seven Ministers Quarters) | 3 | 2017: 1, 2023: 1, 2024: 1 | 2 |
+| Shivananda Circle and underpass | 21 | 2017: 2, 2020: 1, 2022: 6, 2023: 6, 2024: 5, 2025: 1 | 5 |
+| Silk Board junction | 11 | 2016: 1, 2022: 3, 2023: 1, 2024: 3, 2025: 3 | 5 |
+| Sultanpet Main Road | 4 | 2022: 2, 2024: 2 | 1 |
+| Town Hall and Corporation Circle *(one year only, so not in the 32)* | 3 | 2022: 3 | 0 |
+| Varthur Kodi junction | 3 | 2023: 1, 2024: 1, 2025: 1 | 2 |
+| Windsor Manor underpass | 5 | 2022: 1, 2023: 1, 2024: 3 | 3 |
 
-Another 26 spots have 2 storms and 51 have 1.
+Another 25 spots have 2 storms and 56 have 1.
 
 ## How far to trust it
 
-- **Blind check:** of 90 sampled rows, 73 (81%) were confirmed on place, day and water. Of the other 17, the blind
-  reader doubted the exact day in 8, the exact place in 7 and the water on the road in 2. No reader found a report
-  that was plainly false. The blind readers had no map, so some of the 7 were settled by the map before.
-- **If one row in five is wrong:** dropping a random 19% of rows, or of pages, 1,000 times, bar 2 was passed every time
-  (usually 30 spots, rarely under 26). Bar 1 was never passed.
-- **Without police lines of the form "X towards Y":** 29 spots, 60 storms. Bar 2 still passes.
-- **Without the largest site** (Asianet's Kannada edition): 24 spots, 46 storms. **Without all of Asianet:** 22 spots, 40
-  storms. Bar 2 still passes, narrowly.
-- **Without rows marked as agency text:** 33 spots. Bar 2 still passes.
-- **Most records rest on one site.** Only 76 of the 315 are reported by two or more.
-- **Luck.** There are more than 200 records, so the minimum asks for this figure: if they fell evenly by chance over 550 roads,
-  about 11 roads would reach 3 storms. The count has 35. Chance is not even in truth: busy roads get more reports. So a spot with
-  exactly 3 storms says little. Those with 5 or more are far beyond luck.
+- **Blind check:** of 90 sampled rows, 73 (81%) were confirmed on place, day and water. For the other 17, the blind reader
+  doubted the exact day in 8, the exact place in 7 and the water on the road in 2. Those are doubts. None was shown to
+  be false. The blind readers had no map. The two rows doubted for the water have since been dropped.
+- **If one row in five is wrong:** dropping a random 19% of rows, or of pages, 1,000 times, bar 2 passed every time (usually
+  27 or 28 spots, never under 21). Bar 1 never passed. This tests scattered errors, not errors that sit on one site.
+- **It leans on one publisher.** Without Asianet's Kannada edition: 21 spots, and bar 2 just passes. **Without both Asianet sites: 19
+  spots, and bar 2 fails.**
+- **Most records rest on one site.** Only 73 of the 302 are reported by two or more.
+- **Without lines of the form "X towards Y", "from X to Y" or "between X and Y":** 27 spots, 60 storms. Bar 2 passes.
+- **Without rows marked as agency text:** 30 spots, 61 storms. Bar 2 passes.
+- **If days with only a vague report also join storms:** 32 spots, 60 storms. The verdicts are the same.
+- **Luck.** With more than 200 records, the minimum asks for this figure. If the records fell evenly by chance over 550 roads,
+  about 10 roads would reach 3 storms. The count has 34, of which 32 are in two or more years. Chance is not even in truth: busy
+  roads get more reports. So a spot with exactly 3 storms says little.
 - **Completeness.** Two separate searches overlapped enough to suggest that nearly all pages on the permitted sites were found
-  for 2022, about nine in ten for 2024, and about three in four for 2023 and 2025. This says nothing about the closed sites.
-- **Repairs.** No drain work at these spots had a date good enough to split a record before 2026. Undated works
-  are known at some, such as Panathur and Okalipuram.
+  for 2022, about nine in ten for 2024, and about three in four for 2023 and 2025. This says nothing about the closed
+  sites.
+- **Repairs.** No drain work at these spots had a date good enough to split a record before 2026. Undated works are known at some,
+  such as Panathur and Okalipuram.
+- **Spot names** were matched by one reader. Some near pairs were left apart, such as Khoday Circle and Anand Rao Circle.
+  Joining them would not change a verdict.

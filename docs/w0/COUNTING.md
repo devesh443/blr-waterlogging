@@ -78,3 +78,13 @@ worked out**. They settle what the second readers judged differently.
   `w0/places.py` does that by hand and is the main count. `w0/merge.py` alone joins *any* two points within 500 m, in
   chains, which can run several central junctions together. Both are reported. **If they disagree on a bar, the
   harsher answer stands.**
+
+## Corrections after the count
+
+**newsfirstprime.com is class C, not A.** Its sign-in box names terms of use that are not linked anywhere we could find. By the
+table above, terms that exist but could not be read mean class C.
+
+**urbanacres.in is class C,** because it refused our reader, and **ddnews.gov.in is class B.** Both gave records of 2026 only.
+
+The public files hold no text from any article. The private working rows keep one short quote each, so that a reader can check
+them.

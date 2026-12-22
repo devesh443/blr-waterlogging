@@ -2,6 +2,9 @@
 
 Two names are one spot when they are one junction, underpass or flyover with the roads under and beside it, or two
 points on one road within about 500 m. When unsure they are one. Names not listed stand for themselves.
+
+Changed after the count was frozen: four names that lie more than 500 m from the rest of their group, and are plainly
+other junctions, now stand alone (Mysore Bank Circle, Subbaiah Circle, Hennur flyover, Geddalahalli). None was joined.
 """
 
 SAME = {
@@ -37,7 +40,7 @@ SAME = {
         "Mysuru Road below BGS flyover at KR Market", "KR Market flyover ramp", "Avenue Road at KR Market"],
     "Yemalur Main Road": ["Yemalur junction, Old Airport Road"],
     "Town Hall and Corporation Circle": [
-        "Town Hall junction", "Corporation Circle (Hudson Circle)", "Corporation Circle", "Subbaiah Circle"],
+        "Town Hall junction", "Corporation Circle (Hudson Circle)", "Corporation Circle"],
     "SJP Road": ["SJP Road, City Market Circle to SJP Circle"],
     "Chickpet metro station": ["Chickpet metro station frontage", "Chickpet metro station road"],
     "Sultanpet Main Road": ["Sultanpet junction"],
@@ -47,7 +50,7 @@ SAME = {
     "Outer Ring Road at Karthik Nagar": [
         "Outer Ring Road, Rainbow Hospital to Karthik Nagar", "Rainbow Hospital to Karthik Nagar, Outer Ring Road",
         "Outer Ring Road at Salem railway bridge (Rainbow Hospital)"],
-    "KR Circle and underpass": ["KR Circle", "KR Circle underpass", "Mysore Bank Circle"],
+    "KR Circle and underpass": ["KR Circle", "KR Circle underpass"],
     "Anil Kumble Circle, MG Road": [
         "Anil Kumble Circle", "Queen's Circle (Queen's statue)", "MG Road at Gandhi statue", "BRV junction",
         "Tonique junction, Kasturba Road"],
@@ -86,15 +89,15 @@ SAME = {
     "Mekhri Circle": ["CQAL Cross to Mekhri Circle", "Jayamahal Road at Mekhri Circle"],
     "Kalyan Nagar, Outer Ring Road": [
         "Kalyan Nagar underpass, Outer Ring Road", "Kalyan Nagar junction service road, Outer Ring Road",
-        "Kalyan Nagar flyover, Outer Ring Road", "Hennur flyover"],
+        "Kalyan Nagar flyover, Outer Ring Road"],
     "Horamavu underpass": ["Horamavu underpass, Outer Ring Road"],
     "Ballari Road, Sanjaynagar Cross to CBI flyover": [
         "Ballari Road at Sanjaynagar Cross", "Sanjaynagar Cross, Ballari Road", "CBI flyover, Ballari Road",
         "CBI junction flyover, Ballari Road", "Ganganagar underpass"],
     "Goraguntepalya flyover": ["Goraguntepalya flyover, Tumakuru Road"],
-    "Vaddarapalya junction, Hennur Main Road": [
-        "Vaddarapalya junction, Hennur-Bagalur Road", "Geddalahalli railway bridge, Hennur",
-        "Hennur-Bagalur Road railway underpass (Geddalahalli)"],
+    "Vaddarapalya junction, Hennur Main Road": ["Vaddarapalya junction, Hennur-Bagalur Road"],
+    "Geddalahalli railway underpass, Hennur": [
+        "Geddalahalli railway bridge, Hennur", "Hennur-Bagalur Road railway underpass (Geddalahalli)"],
     "Jalahalli Cross, Tumakuru Road": [
         "Jalahalli Cross metro station, Tumakuru Road", "Jalahalli Cross junction, Tumakuru Road"],
     "Nagawara junction and flyover": [
