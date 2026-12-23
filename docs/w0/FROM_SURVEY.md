@@ -13,14 +13,14 @@ minimum was kept independent of them.
 | Finding | Source |
 |---|---|
 | Two official gauges are open, as 3-hour running totals: the city station and HAL airport | [GHCNh archive](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly), labelled [CC0](https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ncdc:C01688/xml) |
-| HAL has no rain values for 2022 in that archive. The older one has them, but its [notice](https://www.ncei.noaa.gov/pub/data/noaa/readme.txt) says non-US data may not be passed on. Cite single values from it only | [Older archive, ISD](https://registry.opendata.aws/noaa-isd/) |
+| HAL has no rain values for 2022 in that archive. *(Corrected in W0: none at all before June 2024.)* The older one has them, but its [notice](https://www.ncei.noaa.gov/pub/data/noaa/readme.txt) says non-US data may not be passed on. Cite single values from it only | [Older archive, ISD](https://registry.opendata.aws/noaa-isd/) |
 | About 100 values in the city file are above 180 mm, more than IMD's September 24-hour record of 177.6 mm. Screen every value (measured) | [IMD extremes](https://mausam.imd.gov.in/bengaluru/mcdata/Extremes.pdf) |
 | Almost no rain in the city file for 2026 (measured) | GHCNh |
 | The city value for 08:30 on 19 May 2025 reads 405 mm. IMD gave 105.5 mm | [The Federal](https://thefederal.com/category/states/south/karnataka/rain-bengaluru-traffic-home-minister-authorities-karnataka-districts-187665) (news) |
 | Airport weather reports show 0.00 or nothing in every row, even in thunderstorms. Never read them as dry (measured) | [Iowa State archive](https://mesonet.agron.iastate.edu/request/download.phtml?network=IN__ASOS) |
 | One gauge cannot stand for the city. On 25-26 June 2020 it had 39.6 mm, while a state alert gave 137 mm in the south-west | [Alert](http://alerts-ksndmc.blogspot.com/2020/06/ksndmc-alert-26062020-021500-137mm-rain.html) |
 | About 100 state gauges report every 15 minutes. The record is "on request" and not public | [KSNDMC leaflet](https://ksndmc.org/Content/Documents/General/Urban%20Flood%20Monitoring.pdf), [2022 paper](https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2022.883842/full) |
-| A third-party blog reposted state rain alerts, 2012 to 2023. Its 15-minute readings cover 2016 to 2019, heavy bursts only. No licence, and the pages carry phone numbers: cite, never copy | [Alert blog](http://alerts-ksndmc.blogspot.com/2017/08/high-rain-alerts-15-08-2017-0115-till.html) |
+| A third-party blog reposted state rain alerts, 2012 to 2023. Its 15-minute readings cover 2016 to 2019, heavy bursts only. No licence. Cite only, do not copy | [Alert blog](http://alerts-ksndmc.blogspot.com/2017/08/high-rain-alerts-15-08-2017-0115-till.html) |
 | Since 17 December 2026 a public project saves each state gauge's daily total. No licence | [Repository](https://github.com/Plasmalabiisc/ksndmc-karnataka-rainfall) |
 | The two open satellite rain records tested missed most of the rain in four storms out of five (measured) | [NOAA](https://registry.opendata.aws/noaa-ghe/) |
 
@@ -30,7 +30,7 @@ minimum was kept independent of them.
 |---|---|---|
 | [Logged](https://github.com/achyuta0001/Logged) | 126 spots, 213 dated news reports. 32 spots with 2 or more separate floods, 15 with 3 or more (measured) | Positions looked up by name, ODbL. No licence for its dates and summaries. 190 of the 213 reports link to two news sites that ask AI readers to stay out |
 | [Groundsource, version 2](https://zenodo.org/records/24553440), Google | 1,546 records in the study box, 1,261 of them whole neighbourhoods, 41 routes or transport sites (measured) | CC BY 4.0. Made by an AI model from news, no links to articles. Has only about 27% as many records here as [version 1](https://zenodo.org/records/18647054), unexplained. The makers found [18% of version 1 wrong](https://eartharxiv.org/repository/view/12083/) |
-| [City complaints](https://github.com/Vonter/bbmp-citizen-grievances), copied by a volunteer | 11,890 water complaints, February 2020 to December 2026 (measured) | Ward and day only. Holds staff names: never copy the file |
+| [City complaints](https://github.com/Vonter/bbmp-citizen-grievances), copied by a volunteer | 11,890 water complaints, February 2020 to December 2026 (measured) | Ward and day only. Cite only, do not copy |
 | [City list, 2020](https://citizenmatters.in/wp-content/uploads/2020/06/SWD-Vul-lat-long-details-18.5.2020-1.pdf) | 201 points with coordinates | No dates. At least 5 plainly wrong. No licence stated |
 | [State hotspots, 2013-2020](https://www.wri.org/research/climate-resilient-cities-assessing-differential-vulnerability-climate-hazards-urban-india) | 372 dots on a printed map, from 1,167 flood reports | The dated reports are not published |
 | [State list, 2023](https://bangaloremirror.indiatimes.com/bangalore/others/1-cm-of-rain-can-cause-floods-in-bengaluru/articleshow/99416059.cms) (news) | 226 places, with the rain at which they flood | Not published |
