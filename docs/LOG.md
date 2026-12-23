@@ -28,7 +28,8 @@ Newest session first.
 
 ### Needs the owner
 
-1. **Send the request to Asianet?** The records map waits for its answer. Or decide to use personal-use sites without asking.
+1. **Asianet: decided on 23 December 2026.** The owner will ask for permission. W1 does not start before a written yes. No answer is
+   not a yes.
 2. **Send the other requests?** The chat suggests the traffic police and KSNDMC first.
 3. **Accept or reject the go or no-go.**
 4. **Totals by spot from personal-use sites are already public** in `docs/w0/COUNT.md`, without links or text. Keep them, or cut
