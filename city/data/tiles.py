@@ -18,16 +18,18 @@ cen=shapely.get_coordinates(shapely.centroid(g)); ok=np.isfinite(h)&(src==1); tr
 _,nb=tree.query(cen[miss],k=9,workers=4); h[miss]=np.minimum(np.median(h[ok][nb],axis=1),9)
 h=np.clip(h,2.4,250); area=shapely.area(g)
 pd,pg=load("select height,num_floors,min_height,min_floor,building_id bid,g from 'building_part.parquet'")
-par=set(pd['bid'].tolist()); hasp=np.array([i in par for i in d['id'].tolist()])
-keep=~d['ug'].astype(bool)&~hasp&(area>6)
-print('buildings',keep.sum(),'height from: map',(src[keep]==3).sum(),'floors',(src[keep]==2).sum(),'google',(src[keep]==1).sum(),'neighbours',(src[keep]==0).sum(),round(time.time()-t0))
+at={v:i for i,v in enumerate(d['id'].tolist())}; parent=np.array([at.get(b,-1) for b in pd['bid'].tolist()]); hasp=np.zeros(len(g),bool); hasp[parent[parent>=0]]=True
+inbox=(cen>=0).all(1)&(cen<S*N).all(1); keep=~d['ug'].astype(bool)&~hasp&(area>6); real=~d['ug'].astype(bool)&(area>6)&inbox
+print('buildings in the box',real.sum(),'height from: map',(src[real]==3).sum(),'floors',(src[real]==2).sum(),'google',(src[real]==1).sum(),'neighbours',(src[real]==0).sum(),round(time.time()-t0))
 CL,SB=ST(d['class']),ST(d['subtype']); kind=np.zeros(len(g),'u1')
-for i,(cs,ss) in enumerate([((),('residential',)),((),('commercial','office')),((),('industrial','transportation','outbuilding')),((),('education','medical','civic','military')),((),('religious',))],1):
+for i,(cs,ss) in enumerate([((),('residential',)),((),('commercial','office')),((),('industrial',)),((),('education','medical','civic','military')),((),('religious',)),((),('transportation',)),((),('outbuilding',))],1):
     kind[np.isin(SB,ss)]=i
-kind[np.isin(SB,['entertainment','service'])]=2
-json.dump({'buildings':int(keep.sum()),'height_map':int((src[keep]==3).sum()),'height_floors':int((src[keep]==2).sum()),'height_google':int((src[keep]==1).sum()),'height_guess':int((src[keep]==0).sum())},open('stats.json','w'))
-kind=kind|(src.astype('u1')<<4)
-g=shapely.simplify(g[keep],.4); h=h[keep];kind=kind[keep];cen=cen[keep];area=area[keep]
+kind[np.isin(SB,['service'])]=2
+ld,lg=load("select class,subtype,g from 'land_use.parquet'")
+mil=shapely.STRtree(cen_pts:=shapely.points(cen)).query(shapely.make_valid(lg[ST(ld['subtype'])=='military']),'contains')[1]; kind[mil]=0 # said to be just a building
+json.dump({'buildings':int(real.sum()),'height_map':int((src[real]==3).sum()),'height_floors':int((src[real]==2).sum()),'height_google':int((src[real]==1).sum()),'height_guess':int((src[real]==0).sum())},open('stats.json','w'))
+kind=kind|(src.astype('u1')<<4); whole,wh,wk=g,h,kind; rows=np.nonzero(keep)[0]
+g=shapely.simplify(g[keep],.4); h=h[keep];kind=kind[keep];cen=cen[keep];area_all=area;area=area[keep]
 env=shapely.oriented_envelope(g); ea=shapely.area(env); poly1=shapely.get_type_id(g)==3; hol=np.where(poly1,shapely.get_num_interior_rings(g),1)
 box=poly1&(hol==0)&(shapely.get_type_id(env)==3)&(area/np.maximum(ea,1e-6)>.84)
 ec=np.full((len(g),2,2),np.nan); idx=np.nonzero(box)[0]; co=shapely.get_coordinates(env[idx]).reshape(-1,5,2)
@@ -37,12 +39,22 @@ print('boxes',len(idx),'polys',(~box).sum(),round(time.time()-t0))
 imp=h*np.sqrt(area); q16=lambda a:np.clip(np.round((a+M)/(S+2*M)*65535),0,65535).astype('<u2')
 btile=(np.clip(bx[:,0]//S,-1,N)*100+np.clip(bx[:,1]//S,-1,N)).astype(int)
 pi=np.nonzero(~box)[0]; PG=g[pi]; PH=h[pi]; PM=np.zeros(len(pi)); PK=kind[pi]
-fh=F(pd['height']); ff=F(pd['num_floors']); m0=np.nan_to_num(F(pd['min_height'])); m1=np.nan_to_num(F(pd['min_floor']))*STOREY; ph=np.where(np.isfinite(fh),fh,np.where(np.isfinite(ff),ff*STOREY,8))
-PG=np.concatenate([PG,pg]);PH=np.concatenate([PH,ph]);PM=np.concatenate([PM,np.minimum(np.maximum(m0,m1),ph-1).clip(0)]);PK=np.concatenate([PK,np.where(np.isfinite(fh),2|(3<<4),2|(2<<4)).astype('u1')])
-pp,own=shapely.get_parts(PG,return_index=True); PG,PH,PM,PK=pp,PH[own],PM[own],PK[own]; k=shapely.area(PG)>6; PG,PH,PM,PK=PG[k],PH[k],PM[k],PK[k]
+fh=F(pd['height']); ff=F(pd['num_floors']); m0=np.nan_to_num(F(pd['min_height'])); m1=np.nan_to_num(F(pd['min_floor']))*STOREY; hp=np.where(parent>=0,wh[parent],8.); kp=np.where(parent>=0,wk[parent],0).astype('u1')
+ph=np.where(np.isfinite(fh),fh,np.where(np.isfinite(ff),ff*STOREY,hp)); pk=np.where(np.isfinite(fh),(kp&15)|(3<<4),np.where(np.isfinite(ff),(kp&15)|(2<<4),kp)).astype('u1')
+rest,rp=[],[]  # what the parts leave uncovered of their building is drawn too
+for q in np.nonzero(hasp)[0]:
+    o=shapely.difference(shapely.make_valid(whole[q]),shapely.buffer(shapely.union_all(shapely.make_valid(pg[parent==q])),.3))
+    if shapely.area(o)>max(15,.08*area_all[q]):
+        for piece in shapely.get_parts(o):
+            if shapely.get_type_id(piece)==3 and shapely.area(piece)>10: rest.append(piece); rp.append(q)
+rp=np.array(rp,int); print('left over from parts',len(rest))
+PO=np.concatenate([rows[pi],parent,rp]); PG=np.concatenate([PG,pg,np.array(rest,object)]);PH=np.concatenate([PH,ph,wh[rp]]);PM=np.concatenate([PM,np.minimum(np.maximum(m0,m1),ph-1).clip(0),np.zeros(len(rp))]);PK=np.concatenate([PK,pk,wk[rp]])
+pp,own=shapely.get_parts(PG,return_index=True); PG,PH,PM,PK,PO=pp,PH[own],PM[own],PK[own],PO[own]; k=shapely.area(PG)>6; PG,PH,PM,PK,PO=PG[k],PH[k],PM[k],PK[k],PO[k]
 pc=shapely.get_coordinates(shapely.centroid(PG)); ptile=(np.clip(pc[:,0]//S,-1,N)*100+np.clip(pc[:,1]//S,-1,N)).astype(int); pimp=PH*np.sqrt(shapely.area(PG))
 # ---------- trees outside buildings
 tr=np.load('trees.npy')-[X0,Y0,0]; tr=tr[tr[:,2]>=5]; near=cKDTree(cen); dist,ni=near.query(tr[:,:2],workers=4); inb=dist<np.sqrt(area[ni])*.55+1; tr=tr[~inb]
+wd,wg=load("select class,subtype,g from 'water.parquet'"); lk=np.isin(ST(wd['class']),['lake','reservoir','water','pond','basin'])&np.isin(shapely.get_type_id(wg),[3,6]); lakes=shapely.buffer(shapely.make_valid(wg[lk]),-3)
+wet=shapely.STRtree(shapely.points(tr[:,:2])).query(lakes,'contains')[1]; dry=np.ones(len(tr),bool); dry[wet]=False; tr=tr[dry]
 ttile=(np.clip(tr[:,0]//S,-1,N)*100+np.clip(tr[:,1]//S,-1,N)).astype(int); print('trees',len(tr),round(time.time()-t0))
 # ---------- ground polygons
 G=[]
@@ -51,10 +63,9 @@ def add(d,g,m,line=None):
     for i in range(len(g)):
         kk=m.get(c[i],m.get(s[i]+'/*'))
         if kk and shapely.get_type_id(g[i]) in(3,6): G.append((kk,g[i]))
-ld,lg=load("select class,subtype,g from 'land_use.parquet'")
 add(ld,lg,{**dict.fromkeys(['park','garden','grass','village_green','flowerbed','golf_course','green','plant_nursery'],2),**dict.fromkeys(['farmland','orchard','meadow','farmyard'],4),**dict.fromkeys(['pitch','playground','recreation_ground','track','stadium'],5),**dict.fromkeys(['cemetery','grave_yard'],6),**dict.fromkeys(['industrial','works','railway'],8),**dict.fromkeys(['construction','quarry','landfill','brownfield','greenfield','bunker'],9),'water_hazard':1})
 ad,ag=load("select class,subtype,g from 'land.parquet'"); add(ad,ag,{**dict.fromkeys(['wood','forest'],3),**dict.fromkeys(['scrub','shrubbery','grassland','tree_row'],7),'wetland':10,'bare_rock':9,'sand':9})
-wd,wg=load("select class,subtype,g from 'water.parquet'"); add(wd,wg,{**dict.fromkeys(['lake','reservoir','water','pond','basin','river','swimming_pool','fishpond','wastewater','stream','drain','canal'],1)})
+add(wd,wg,{**dict.fromkeys(['lake','reservoir','water','pond','basin','river','swimming_pool','fishpond','wastewater','stream','drain','canal'],1)})
 id_,ig=load("select class,subtype,g from 'infrastructure.parquet' where class in('runway','taxiway','apron')"); add(id_,ig,{'runway':11,'taxiway':11,'apron':11})
 order=[4,8,9,7,3,2,6,5,10,11,1]; G.sort(key=lambda t:order.index(t[0])); GK=np.array([t[0] for t in G]); GG=shapely.make_valid(np.array([t[1] for t in G],object)); gt=shapely.STRtree(GG)
 # ---------- roads and drains
@@ -72,7 +83,9 @@ def spans(fl,key):
 _r=duckdb.connect().execute("select road_flags,rail_flags,level_rules from 'segment.parquet'").fetchall(); RF,RL,LV=[[r[k] for r in _r] for k in range(3)]
 Z=lambda x:x if x is not None else []
 for i,l in enumerate(rg):
-    rail=RS[i]=='rail'; c=(21 if RC[i]=='subway' else 20) if rail else code.get(RC[i],7)
+    rail=RS[i]=='rail'
+    if rail and RC[i]=='unknown': continue # planned lines, not built
+    c=(21 if RC[i]=='subway' else 20) if rail else code.get(RC[i],7)
     if c==10 and SUB[i] in('sidewalk','crosswalk'): continue
     f=list(Z(RL[i] if rail else RF[i])); LN=shapely.length(l)
     if LN<.5: continue
@@ -82,7 +95,7 @@ for i,l in enumerate(rg):
         if (b-a)*LN>=45 and c not in(10,):
             m=(a+b)/2; z=max([v for v,(p,q) in lv if p<=m<=q] or [1]); ev.append((a,b,max(z,1)))
     if c==21 and not br and not tu and any(v<0 for v,_ in lv): tu=[(0,1)]
-    for a,b,z in ev: EL.append((c,z,cut(l,a,b)))
+    for a,b,z in ev: EL+=[(c,z,q) for q in shapely.get_parts(shapely.intersection(cut(l,a,b),shapely.box(0,0,S*N,S*N))) if shapely.get_type_id(q)==1]
     ex=sorted([(a,b) for a,b,_ in ev]+(tu if rail else [])); p=0; 
     for a,b in ex+[(1,1)]:
         if a-p>1e-6: L.append((c,cut(l,p,a) if ex else l))
@@ -94,6 +107,15 @@ for i,l in enumerate(wg):
     if shapely.get_type_id(l) in(1,5) and wc[i] in('drain','ditch','stream','river','canal'): L.append(({'drain':30,'ditch':30,'canal':30,'stream':31,'river':32}[wc[i]],l))
 LC=np.array([c for c,_ in L]); LG=shapely.simplify(np.array([l for _,l in L],object),.6); lt=shapely.STRtree(LG); print('lines',len(LG),'elevated',len(EL),round(time.time()-t0))
 json.dump([[c,z,[[round(float(x),1),round(float(y),1)] for x,y in shapely.get_coordinates(shapely.simplify(l,.5))]] for c,z,l in EL],open('elev_raw.json','w'))
+BAD=__import__('re').compile(r'DRDO|\bCAIR\b|\bASC\b|\bMEG\b|Ramanna Complex|Hatsoff|Hostel|\bPG\b|Quarter|Residence|Lodge|Bungalow|\bSpa\b|Air ?Force|\bArmy\b|Defence|Military|Regiment',2)
+nm=duckdb.connect().execute("select id,coalesce(en,nm),subtype from 'lab/building.parquet'").fetchall()
+FAMOUS={'Vidhana Soudha','Karnataka High Court','Vikasa Soudha','Bangalore Palace','World Trade Center Bangalore','Sir Puttanna Chetty Town Hall',"Tippu's Summer Palace"}
+ok={'commercial','education','medical','religious','civic','entertainment','transportation','industrial'}; ms=set(mil.tolist())
+nam={at[i]:n for i,n,t in nm if i in at and (t in ok or n in FAMOUS) and not BAD.search(n) and at[i] not in ms}
+bo=rows[idx]; named=[[nam[o],round(float(x),1),round(float(y),1)] for o,(x,y) in zip(bo.tolist(),bx[:,:2]) if o in nam]
+for o,p in zip(PO.tolist(),PG):
+    if o in nam: c=shapely.get_coordinates(shapely.get_exterior_ring(p))[:-1].mean(0); named.append([nam[o],round(float(c[0]),1),round(float(c[1]),1)])
+named=[n for n in named if 0<n[1]<S*N and 0<n[2]<S*N]; json.dump(named,open('named.json','w'),ensure_ascii=False); print('named',len(named))
 def one(a):
     x,y=a; o=np.array([x*S,y*S]); t=x*100+y; b=shapely.box(o[0]-6,o[1]-6,o[0]+S+6,o[1]+S+6)
     k=np.nonzero(btile==t)[0]; k=k[np.argsort(-imp[idx[k]],kind='stable')]; B=bx[k]; I=idx[k]

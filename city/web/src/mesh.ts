@@ -1,14 +1,15 @@
 import earcut from 'earcut';
 import type { Polys } from './tile.ts';
 
-/** Walls and roofs for buildings that are not plain boxes. One vertex is 16 bytes. */
+/** Walls and roofs for buildings that are not plain boxes. One vertex is ten 16-bit numbers. */
 export interface PolyMesh { verts: ArrayBuffer; index: Uint32Array; upto: Uint32Array; sizes: Float32Array }
 export const STRIDE = 20;
+export const ROOF = 65535;
 
 export function polyMesh(p: Polys): PolyMesh {
   let nv = 0, ni = 0;
   for (let i = 0; i < p.n; i++) { nv += p.pts[i] * 5; ni += p.pts[i] * 6 + (p.pts[i] - 2) * 3; }
-  const verts = new ArrayBuffer(nv * STRIDE), u16 = new Uint16Array(verts), i8 = new Int8Array(verts), u8 = new Uint8Array(verts);
+  const verts = new ArrayBuffer(nv * STRIDE), u16 = new Uint16Array(verts);
   const index = new Uint32Array(ni), upto = new Uint32Array(p.n + 1), sizes = new Float32Array(p.n);
   let v = 0, k = 0, at = 0;
   for (let i = 0; i < p.n; i++) {
@@ -22,9 +23,10 @@ export function polyMesh(p: Polys): PolyMesh {
     const side = Math.sqrt(Math.abs(area) / 2) * (3000 / 65535);
     sizes[i] = (p.h[i] / 10) * side;
     const put = (x: number, y: number, z: number, nx: number, ny: number, nz: number, run: number) => {
-      const o = v * STRIDE, h = o >> 1;
+      const h = (v * STRIDE) >> 1;
       u16[h] = x; u16[h + 1] = y; u16[h + 2] = z; u16[h + 3] = p.h[i]; u16[h + 4] = cx; u16[h + 5] = cy; u16[h + 6] = Math.min(run, 65535);
-      i8[o + 14] = nx * 127; i8[o + 15] = ny * 127; i8[o + 16] = nz * 127; u8[o + 17] = p.kind[i]; u8[o + 18] = seed; u8[o + 19] = Math.min(255, side * 2);
+      u16[h + 7] = nz ? ROOF : Math.round(((Math.atan2(ny, nx) / (2 * Math.PI) + 1) % 1) * 65534); // which way the wall faces
+      u16[h + 8] = p.kind[i] | (seed << 8); u16[h + 9] = Math.min(65535, side * 10);
       return v++;
     };
     let run = 0;

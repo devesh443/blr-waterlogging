@@ -4,7 +4,7 @@ import { boxFS, boxVS, deckFS, deckVS, DEPTH_FS, groundFS, groundVS, polyFS, pol
 import { BLOCK, COUNT, SIZE, TILE, countBig, decode, fromText, heightFrom, unpack, type Tile } from './tile.ts';
 import { STRIDE, polyMesh, type PolyMesh } from './mesh.ts';
 import { paint } from './paint.ts';
-import { drawNames, search, slug, sortNames, type Name } from './names.ts';
+import { drawNames, search, sortNames, uniqueSlugs, type Name } from './names.ts';
 import { pickBox, type Hit } from './pick.ts';
 import { sun } from './sun.ts';
 
@@ -12,6 +12,8 @@ const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const HALF = SIZE / 2, STEP = 35, NODES = 1001;
 const small = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let broken = false, early = false; // early: someone searched before the names were in
+const json = async <X>(url: string): Promise<X> => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() as Promise<X>; };
 const say = (s: string) => { $('load').textContent = s; $('load').hidden = !s; };
 
 type U = Record<string, T.IUniform>;
@@ -67,9 +69,9 @@ async function start(): Promise<void> {
 
   say('Loading the ground');
   const [ground, raised, names, info] = await Promise.all([
-    get('ground.txt', n => say(`Loading the ground: ${(n / 1e6).toFixed(1)} MB`)),
-    fetch('raised.json').then(r => r.json() as Promise<[number, number, number[], number[]][]>),
-    fetch('names.json').then(r => r.json() as Promise<Name[]>), fetch('info.json').then(r => r.json()),
+    get('ground.txt', n => { if (!broken) say(`Loading the ground: ${(n / 1e6).toFixed(1)} MB`); }),
+    json<[number, number, number[], number[]][]>('raised.json'),
+    json<Name[]>('names.json'), json<{ stats: Record<string, number>; named: [string, number, number][] }>('info.json'),
   ]);
   const G = Float32Array.from(new Uint16Array(ground), v => v / 100);
   const halves = new Uint16Array(G.length); for (let i = 0; i < G.length; i++) halves[i] = T.DataUtils.toHalfFloat(G[i]);
@@ -84,12 +86,12 @@ async function start(): Promise<void> {
   const u: U = {
     uGround: { value: gtex }, uEx: { value: 1 }, uDetail: { value: small ? 260 : 420 }, uEye: { value: new T.Vector3() }, uProj: { value: new T.Matrix4() }, uView: { value: new T.Matrix4() },
     uSun: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Vector3() }, uSky: { value: new T.Vector3() }, uHaze: { value: new T.Vector3() }, uNight: { value: 0 }, uFog: { value: 1 / 26000 },
-    uShade: { value: 0 }, uShadow: { value: null }, uSunMat: { value: new T.Matrix4() }, uTexel: { value: 1 / 2048 }, uBias: { value: 0.001 }, uPick: { value: new T.Vector4() }, uDrains: { value: 0 }, uTime: { value: 0 }, uInv: { value: new T.Matrix4() }, uBase: { value: 0 },
+    uShade: { value: 0 }, uShadow: { value: null }, uSunMat: { value: new T.Matrix4() }, uTexel: { value: 1 / 2048 }, uBias: { value: 0.001 }, uStep: { value: 1 }, uPick: { value: new T.Vector4() }, uDrains: { value: 0 }, uTime: { value: 0 }, uInv: { value: new T.Matrix4() }, uBase: { value: 0 },
   };
   const mat = (vs: string, fs: string, own: U = {}, more: Partial<T.ShaderMaterialParameters> = {}) =>
     new T.RawShaderMaterial({ vertexShader: vs, fragmentShader: fs, glslVersion: T.GLSL3, uniforms: { ...u, ...own }, ...more });
   const scene = new T.Scene(); scene.matrixWorldAutoUpdate = false;
-  const cam = new T.PerspectiveCamera(42, 1, 5, 60000), dummy = new T.Camera();
+  const cam = new T.PerspectiveCamera(42, 1, 5, 120000), dummy = new T.Camera();
   const mesh = (g: T.BufferGeometry, m: T.Material, vs?: string, own?: U) => {
     g.boundingSphere = new T.Sphere(new T.Vector3(), 1e6);
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.matrixAutoUpdate = false;
@@ -100,13 +102,16 @@ async function start(): Promise<void> {
   const sky = mesh(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)), mat(skyVS, skyFS, {}, { depthWrite: false, depthTest: false }));
   sky.renderOrder = -1;
 
-  // ---- one ground patch shape for every tile
-  const SEG = 36, gp = new Float32Array((SEG + 1) ** 2 * 2), gi: number[] = [];
-  for (let j = 0; j <= SEG; j++) for (let i = 0; i <= SEG; i++) {
-    const k = j * (SEG + 1) + i; gp[2 * k] = i / SEG; gp[2 * k + 1] = j / SEG;
-    if (i < SEG && j < SEG) gi.push(k, k + 1, k + SEG + 2, k, k + SEG + 2, k + SEG + 1);
+  // ---- ground patches, fine and coarse, each with a skirt that hides the seams between them
+  function patchOf(seg: number): T.BufferGeometry {
+    const n = seg + 1, p: number[] = [], ix: number[] = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { p.push(i / seg, j / seg, 0); if (i < seg && j < seg) { const k = j * n + i; ix.push(k, k + 1, k + n + 1, k, k + n + 1, k + n); } }
+    const rim: number[] = []; for (let i = 0; i < seg; i++) rim.push(i); for (let j = 0; j < seg; j++) rim.push(j * n + seg); for (let i = seg; i > 0; i--) rim.push(seg * n + i); for (let j = seg; j > 0; j--) rim.push(j * n);
+    const low = p.length / 3; for (const k of rim) p.push(p[3 * k], p[3 * k + 1], 1);
+    rim.forEach((k, i) => { const m = (i + 1) % rim.length; ix.push(k, low + i, low + m, k, low + m, rim[m]); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setIndex(ix); return g;
   }
-  const patch = new T.BufferGeometry(); patch.setAttribute('position', new T.BufferAttribute(gp, 2)); patch.setIndex(gi);
+  const fine = patchOf(72), coarse = patchOf(24);
 
   // ---- a box without a floor: walls and roof
   const bp: number[] = [], bn: number[] = [], bi: number[] = [];
@@ -124,14 +129,14 @@ async function start(): Promise<void> {
     const o = new T.Vector2(x * TILE, y * TILE), own: U = { uO: { value: o }, uMap: { value: blank }, uMask: { value: blank }, uReady: { value: 0 } };
     let low = 1e9, high = -1e9;
     for (let b = 0; b <= 10; b++) for (let a = 0; a <= 10; a++) { const h = plain(o.x + a * 250, o.y + b * 250); low = Math.min(low, h); high = Math.max(high, h); }
-    cells.push({ x, y, o, px: 0, want: 0, ground: mesh(patch, mat(groundVS, groundFS, own)), low, high, dist: 1e9, seen: true });
+    cells.push({ x, y, o, px: 0, want: 0, ground: mesh(coarse, mat(groundVS, groundFS, own)), low, high, dist: 1e9, seen: true });
   }
   const helpers = new Helpers(small ? 1 : Math.min(3, Math.max(1, (navigator.hardwareConcurrency || 4) - 2)));
   let dirty = 3, shadowDirty = true, loaded = 0;
   const wake = (n = 2) => { dirty = Math.max(dirty, n); };
 
   function build(c: Cell, buf: ArrayBuffer): void {
-    c.buf = buf; const t = c.tile = decode(buf), own: U = { uO: { value: c.o } };
+    const t = c.tile = decode(buf); c.buf = buf; const own: U = { uO: { value: c.o } }; 
     const g = new T.InstancedBufferGeometry(), b = t.boxes;
     g.setAttribute('position', unit.p); g.setAttribute('normal', unit.n); g.setIndex(unit.i);
     const iP = new Uint16Array(b.n * 2), iD = new Uint8Array(b.n * 4);
@@ -147,9 +152,8 @@ async function start(): Promise<void> {
     void helpers.mesh(buf).then(pm => {
       const q = new T.BufferGeometry(), n = pm.verts.byteLength / STRIDE;
       if (!n) return;
-      const w = new T.InterleavedBuffer(new Uint16Array(pm.verts), STRIDE / 2), s = new T.InterleavedBuffer(new Int8Array(pm.verts), STRIDE), v = new T.InterleavedBuffer(new Uint8Array(pm.verts), STRIDE);
-      q.setAttribute('aP', new T.InterleavedBufferAttribute(w, 2, 0, true)); q.setAttribute('aZ', new T.InterleavedBufferAttribute(w, 2, 2)); q.setAttribute('aC', new T.InterleavedBufferAttribute(w, 2, 4, true));
-      q.setAttribute('aRun', new T.InterleavedBufferAttribute(w, 1, 6)); q.setAttribute('aN', new T.InterleavedBufferAttribute(s, 3, 14, true)); q.setAttribute('aK', new T.InterleavedBufferAttribute(v, 3, 17));
+      const w = new T.InterleavedBuffer(new Uint16Array(pm.verts), STRIDE / 2), part = (size: number, at: number, unit = false) => new T.InterleavedBufferAttribute(w, size, at, unit);
+      q.setAttribute('aP', part(2, 0, true)); q.setAttribute('aZ', part(2, 2)); q.setAttribute('aC', part(2, 4, true)); q.setAttribute('aRun', part(1, 6)); q.setAttribute('aK', part(3, 7));
       q.setIndex(new T.BufferAttribute(pm.index, 1)); q.setDrawRange(0, 0); c.mesh = pm; c.poly = mesh(q, mat(polyVS, polyFS, own), polyVS, own); shadowDirty = true; wake();
     });
     shadowDirty = true; wake();
@@ -194,7 +198,7 @@ async function start(): Promise<void> {
 
   // ---- camera
   const ctl = new MapControls(cam, view);
-  Object.assign(ctl, { enableDamping: !calm, dampingFactor: 0.09, maxPolarAngle: 1.5, minDistance: 60, maxDistance: 32000, zoomToCursor: true, screenSpacePanning: false, zoomSpeed: 1.1 });
+  Object.assign(ctl, { enableDamping: !calm, dampingFactor: 0.09, maxPolarAngle: 1.5, minDistance: 60, maxDistance: 70000, zoomToCursor: true, screenSpacePanning: false, zoomSpeed: 1.1 });
   const on = { buildings: true, trees: true, places: true, metro: true, drains: false, shadows: !small };
   const groundY = (x: number, z: number) => plain(x + HALF, HALF - z) * (u.uEx.value as number);
   let fly: { t: number; a: T.Vector3; b: T.Vector3; p: T.Vector3; q: T.Vector3; ms: number } | null = null;
@@ -218,7 +222,7 @@ async function start(): Promise<void> {
     const v = night > 0.5 ? new T.Vector3(-0.45, 0.75, 0.48) : new T.Vector3(s.east, Math.max(s.up, 0.02), -s.north); (u.uSun.value as T.Vector3).copy(v.normalize());
     u.uNight.value = 1 - smooth(-0.12, 0.06, s.up); shadowDirty = true; wake();
     const h = Math.floor(hour), min = Math.round((hour - h) * 60); $('clock').textContent = `${((h + 11) % 12) + 1}:${String(min).padStart(2, '0')} ${h % 24 < 12 ? 'am' : 'pm'}`;
-    document.body.classList.toggle('night', (u.uNight.value as number) > 0.5);
+    $('hour').setAttribute('aria-valuetext', $('clock').textContent!); document.body.classList.toggle('night', (u.uNight.value as number) > 0.5);
   }
 
   // ---- what to draw
@@ -228,7 +232,7 @@ async function start(): Promise<void> {
     pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
     for (const c of cells) {
       box3.min.set(c.o.x - HALF - 120, c.low * ex - 10, HALF - c.o.y - TILE - 120); box3.max.set(c.o.x - HALF + TILE + 120, c.high * ex + 60, HALF - c.o.y + 120);
-      c.dist = Math.max(1, box3.distanceToPoint(eye)); c.seen = c.ground.visible = frustum.intersectsBox(box3);
+      c.dist = Math.max(1, box3.distanceToPoint(eye)); c.seen = c.ground.visible = frustum.intersectsBox(box3); c.ground.geometry = c.dist < 5000 ? fine : coarse;
       const least = (c.dist / detail) ** 2, near = small ? 1 : 2;
       c.want = c.dist < 450 ? 2048 : c.dist < 900 ? 1024 * near : c.dist < 3500 ? 512 * near : c.dist < 9000 ? 256 * near : 256;
       if (c.box) {
@@ -236,7 +240,7 @@ async function start(): Promise<void> {
         const h = c.tile!.trees, need = c.dist / (detail * 0.3) * 4; let a = 0, b = h.n; while (a < b) { const k = (a + b) >> 1; if (h.h[k] >= need) a = k + 1; else b = k; }
         const k = on.trees ? a : 0; (c.tree!.geometry as T.InstancedBufferGeometry).instanceCount = k; c.tree!.visible = c.seen && k > 0; c.tree!.userData.n = k;
       }
-      if (c.poly) { const s = c.mesh!.sizes; let a = 0, b = s.length; while (a < b) { const k = (a + b) >> 1; if (s[k] >= least * 0.8) a = k + 1; else b = k; } const n = on.buildings ? c.mesh!.upto[a] : 0; c.poly.geometry.setDrawRange(0, n); c.poly.visible = c.seen && n > 0; c.poly.userData.n = n; }
+      if (c.poly) { const s = c.mesh!.sizes; let a = 0, b = s.length; while (a < b) { const k = (a + b) >> 1; if (s[k] >= least * 0.8) a = k + 1; else b = k; } const n = on.buildings ? c.mesh!.upto[a] : 0; c.poly.geometry.setDrawRange(0, n); c.poly.visible = c.seen && n > 0; c.poly.userData.n = n; c.poly.userData.count = on.buildings ? a : 0; }
     }
     deck.visible = on.metro;
   }
@@ -248,7 +252,7 @@ async function start(): Promise<void> {
     const texel = (2 * R) / SM; look.x = Math.round(look.x / texel / 8) * texel * 8; look.z = Math.round(look.z / texel / 8) * texel * 8;
     sunCam.left = sunCam.bottom = -R; sunCam.right = sunCam.top = R; const D = R * 1.6 + 700; sunCam.near = 1; sunCam.far = 2 * D;
     sunCam.position.copy(look).addScaledVector(s, D); sunCam.up.set(0, 1, 0.001); sunCam.lookAt(look); sunCam.updateMatrixWorld(); sunCam.updateProjectionMatrix();
-    (u.uSunMat.value as T.Matrix4).multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse); u.uBias.value = (0.5 + texel * 0.7) / (2 * D);
+    (u.uSunMat.value as T.Matrix4).multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse); u.uBias.value = (0.4 + texel * 0.5) / (2 * D); u.uStep.value = texel;
     (u.uProj.value as T.Matrix4).copy(sunCam.projectionMatrix); (u.uView.value as T.Matrix4).copy(sunCam.matrixWorldInverse);
     const swap: [T.Mesh, T.Material, boolean][] = [];
     for (const o of scene.children as T.Mesh[]) { swap.push([o, o.material as T.Material, o.visible]); if (o.userData.depth) o.material = o.userData.depth; else o.visible = false; }
@@ -262,6 +266,10 @@ async function start(): Promise<void> {
 
   // ---- loading, nearest first
   let busy = 0, failed = 0;
+  function status(): void {
+    const left = cells.length - loaded - failed, n = bare();
+    say(left ? `Loading the city: ${Math.round((100 * loaded) / cells.length)}%` : n ? `Drawing the ground: ${n} parts left` : failed ? 'Part of the city did not load. Reload the page to try again.' : '');
+  }
   function feed(): void {
     const max = small ? 3 : 4; if (busy >= max) return;
     const list = cells.filter(c => !c.asked).sort((a, b) => (a.seen === b.seen ? a.dist - b.dist : a.seen ? -1 : 1));
@@ -269,25 +277,31 @@ async function start(): Promise<void> {
       if (busy >= max) break; if (c.asked) continue;
       const bx = Math.floor(c.x / BLOCK), by = Math.floor(c.y / BLOCK), four = [0, 1].flatMap(i => [0, 1].map(j => cells[(bx * BLOCK + i) * COUNT + by * BLOCK + j]));
       four.forEach(k => { k.asked = true; }); busy++;
-      get(`map/${bx}${by}.txt`).then(b => { unpack(b).forEach((t, i) => build(four[i], t)); loaded += 4; }).catch(e => { console.error(e); failed += 4; }).finally(() => { busy--; const left = cells.length - loaded - failed; say(left ? `Loading the city: ${Math.round((100 * loaded) / cells.length)}%` : failed ? 'Part of the city did not load. Reload the page to try again.' : ''); wake(); feed(); });
+      get(`map/${bx}${by}.txt`).then(b => { unpack(b).forEach((t, i) => build(four[i], t)); loaded += 4; }).catch(e => { console.error(e); failed += 4; }).finally(() => { busy--; status(); wake(); feed(); });
     }
   }
   let painting = 0;
+  const bare = () => cells.filter(c => c.seen && c.buf && !c.px).length;
   function brush(): void {
     if (painting >= (small ? 1 : 3)) return;
-    const c = cells.filter(c => c.buf && !c.painting && c.want > c.px && (c.seen || !c.px)).sort((a, b) => (a.px ? 1 : 0) - (b.px ? 1 : 0) || a.dist - b.dist)[0];
-    const old = cells.filter(k => k.px > 1024 && k.want < k.px / 2 && !k.painting)[0], k = c ?? old;
-    if (!k) return;
-    const px = k.want; k.painting = true; painting++;
-    void helpers.paint(k.buf!, px, Math.max(256, px / 2)).then(([a, b]) => {
-      const w = (k.ground.material as T.RawShaderMaterial).uniforms;
+    const open = cells.filter(c => c.buf && !c.painting), near = (a: Cell, b: Cell) => a.dist - b.dist;
+    // every tile gets a rough picture first, then the near ones a sharp one; pictures far too sharp for their distance shrink again
+    const c = open.filter(c => !c.px && c.seen).sort(near)[0] ?? open.filter(c => c.px && c.want > c.px && c.seen).sort(near)[0] ?? open.filter(c => !c.px).sort(near)[0] ?? open.filter(c => c.px >= 4 * c.want || (c.px >= 2 * c.want && !c.seen && c.px > 512)).sort((a, b) => b.dist - a.dist)[0];
+    if (!c) return;
+    const px = c.px ? c.want : Math.min(c.want, c.dist < 900 ? 1024 : 256); c.painting = true; painting++;
+    void helpers.paint(c.buf!, px, Math.max(256, px / 2)).then(([a, b]) => {
+      const w = (c.ground.material as T.RawShaderMaterial).uniforms;
       const tex = (s: TexImageSource) => { const t = new T.Texture(s as HTMLCanvasElement); t.flipY = false; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = small ? 4 : 8; t.needsUpdate = true; t.onUpdate = () => { (s as ImageBitmap).close?.(); }; return t; };
       for (const [n, s] of [['uMap', a], ['uMask', b]] as const) { const was = w[n].value as T.Texture; w[n].value = tex(s); if (was !== blank) was.dispose(); }
-      w.uReady.value = 1; k.px = px;
-    }).finally(() => { k.painting = false; painting--; wake(); brush(); });
+      w.uReady.value = 1; c.px = px;
+    }).catch(e => { console.error(e); c.px = 1e6; }).finally(() => { c.painting = false; painting--; status(); wake(); brush(); });
     brush();
   }
+  // a phone may take the graphics away from a page in the background: paint everything again when it comes back
+  view.addEventListener('webglcontextlost', () => say('The view was paused. It comes back by itself.'));
+  view.addEventListener('webglcontextrestored', () => { for (const c of cells) { const w = (c.ground.material as T.RawShaderMaterial).uniforms; for (const n of ['uMap', 'uMask']) { if (w[n].value !== blank) (w[n].value as T.Texture).dispose(); w[n].value = blank; } w.uReady.value = 0; c.px = 0; } shadowDirty = true; status(); wake(6); });
 
+  const card = $('card');
   // ---- names
   const list = sortNames(names), pen = over.getContext('2d')!; let W = 1, H = 1, dpr = 1;
   function size(): void {
@@ -300,58 +314,74 @@ async function start(): Promise<void> {
     tmp.applyMatrix4(pv); return tmp.z > 1 || tmp.z < -1 ? null : { sx: (tmp.x * 0.5 + 0.5) * W, sy: (0.5 - tmp.y * 0.5) * H, far };
   };
 
+  const covered = () => { const v = view.getBoundingClientRect(); return [$('panel'), card].filter(e => !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [(r.left + r.right) / 2 - v.left, (r.top + r.bottom) / 2 - v.top, r.width / 2, r.height / 2]; }); };
+
   // ---- keys
-  const keys = new Set<string>(), typing = (e: Event) => (e.target as HTMLElement).matches?.('input, textarea, select');
-  addEventListener('keydown', e => { if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if ('wasdqerf'.includes(k) || k.startsWith('arrow')) { keys.add(k); fly = null; wake(); e.preventDefault(); } if (k === 'escape') choice(null); });
+  const keys = new Set<string>(), typing = (e: Event) => (e.target as HTMLElement).matches?.('input[type=search], textarea'), sliding = (e: Event) => (e.target as HTMLElement).matches?.('input[type=range]');
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'escape') choice(null); if (typing(e) || e.ctrlKey || e.metaKey || e.altKey || (sliding(e) && k.startsWith('arrow'))) return; if (k.length === 1 || k.startsWith('arrow')) if ('wasdqerf'.includes(k) || k.startsWith('arrow')) { keys.add(k); fly = null; wake(); e.preventDefault(); } });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
   function walk(dt: number): void {
     const off = cam.position.clone().sub(ctl.target), sp = new T.Spherical().setFromVector3(off), v = sp.radius * 0.9 * dt, has = (a: string, b = a) => (keys.has(a) ? 1 : 0) || (keys.has(b) ? 1 : 0);
     const f = has('w', 'arrowup') - has('s', 'arrowdown'), r = has('d', 'arrowright') - has('a', 'arrowleft');
     const mv = new T.Vector3(-Math.sin(sp.theta) * f + Math.cos(sp.theta) * r, 0, -Math.cos(sp.theta) * f - Math.sin(sp.theta) * r).multiplyScalar(v);
-    sp.theta += (has('q') - has('e')) * dt * 1.1; sp.radius = Math.min(32000, Math.max(60, sp.radius * (1 + (has('f') - has('r')) * dt * 1.2)));
+    sp.theta += (has('q') - has('e')) * dt * 1.1; sp.radius = Math.min(70000, Math.max(60, sp.radius * (1 + (has('f') - has('r')) * dt * 1.2)));
     ctl.target.add(mv); cam.position.copy(ctl.target).add(new T.Vector3().setFromSpherical(sp));
   }
 
   // ---- tapping a building
-  const card = $('card'); let down = [0, 0];
+  let down = [0, 0], fingers = 0, many = false;
   function choice(h: (Hit & { X: number; Y: number }) | null): void {
     (u.uPick.value as T.Vector4).set(h?.X ?? 0, h?.Y ?? 0, 0, h ? 1 : 0); card.hidden = !h; wake(); if (!h) return;
-    const floors = Math.max(1, Math.round(h.h / 3.1)), from = heightFrom(h.kind), named = info.named.find((n: [string, number, number, number]) => Math.hypot(n[1] - h.X, n[2] - h.Y) < n[3]);
-    $('cardname').textContent = named ? named[0] : ['Building', 'Home or flats', 'Shops or offices', 'Industrial building', 'School, hospital or public building', 'Place of worship'][h.kind & 15] ?? 'Building';
+    const floors = Math.max(1, Math.round(h.h / 3.1)), from = heightFrom(h.kind), named = info.named.find(n => Math.abs(n[1] - h.X) < 0.7 && Math.abs(n[2] - h.Y) < 0.7);
+    $('cardname').textContent = named ? named[0] : ['Building', 'Home or flats', 'Shops or offices', 'Industrial building', 'School, hospital or public building', 'Place of worship', 'Station or transport building', 'Shed or roof'][h.kind & 15] ?? 'Building';
     $('cardsize').textContent = `About ${h.h < 10 ? h.h.toFixed(1) : Math.round(h.h)} m tall, roughly ${floors} floor${floors > 1 ? 's' : ''}`;
-    $('cardhow').textContent = { guess: 'Height guessed from the buildings around it.', satellite: 'Height estimated from 2023 satellite pictures by Google.', floors: 'Worked out from the number of floors on OpenStreetMap, at 3.1 m each.', mapped: 'Height as mapped on OpenStreetMap.' }[from];
+    $('cardhow').textContent = { guess: 'No height is known. This is a guess from the buildings around it, 9 m at most.', satellite: 'Height estimated by Google from 2023 satellite pictures. Tall towers often read low.', floors: 'Worked out from the number of floors on OpenStreetMap, at 3.1 m each.', mapped: 'Height as mapped on OpenStreetMap.' }[from];
   }
   function tap(px: number, py: number): void {
     const d = new T.Vector3((px / W) * 2 - 1, 1 - (py / H) * 2, 0.5).unproject(cam).sub(cam.position).normalize(), o = cam.position, ex = u.uEx.value as number; let best = 12000, got: (Hit & { X: number; Y: number }) | null = null;
     if (on.buildings) for (const c of cells.filter(c => c.tile && c.seen).sort((a, b) => a.dist - b.dist)) {
       if (c.dist > best) break;
-      const h = pickBox(c.tile!, [o.x + HALF - c.o.x, HALF - o.z - c.o.y, o.y], [d.x, -d.z, d.y], (x, y) => plain(x + c.o.x, y + c.o.y) * ex, best);
+      const h = pickBox(c.tile!, [o.x + HALF - c.o.x, HALF - o.z - c.o.y, o.y], [d.x, -d.z, d.y], (x, y) => plain(x + c.o.x, y + c.o.y) * ex, best, c.box!.userData.n, c.poly?.userData.count ?? 0);
       if (h) { best = h.t; got = { ...h, X: h.x + c.o.x, Y: h.y + c.o.y }; }
     }
     choice(got);
   }
-  view.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
-  view.addEventListener('pointerup', e => { if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) { const r = view.getBoundingClientRect(); tap(e.clientX - r.left, e.clientY - r.top); } });
+  view.addEventListener('pointerdown', e => { if (!fingers++) many = false; else many = true; down = [e.clientX, e.clientY]; }); view.addEventListener('pointercancel', () => { fingers = Math.max(0, fingers - 1); });
+  view.addEventListener('pointerup', e => { fingers = Math.max(0, fingers - 1); if (!many && e.button === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) { const r = view.getBoundingClientRect(); tap(e.clientX - r.left, e.clientY - r.top); } });
   $('close').onclick = () => choice(null);
 
   // ---- panel
   const q = $<HTMLInputElement>('find'), found = $('found');
   const reach: Record<string, number> = { area: 2600, metro: 900, rail: 1000, lake: 2600, park: 1900, mark: 650 };
-  const visit = (n: Name) => { goTo(n[1], n[2], n[3] === 'lake' && n[4] === 1 ? 4200 : reach[n[3]] ?? 2000); q.value = ''; found.replaceChildren(); q.blur(); try { history.replaceState(null, '', '#' + slug(n[0])); } catch { /* the frame may refuse */ } };
+  const shut = () => { $('panel').classList.remove('open'); $('menu').setAttribute('aria-expanded', 'false'); $('menu').textContent = 'Controls'; wake(); };
+  const links = uniqueSlugs(names);
+  const visit = (n: Name) => { shut(); goTo(n[1], n[2], n[3] === 'lake' && n[4] === 1 ? 4200 : reach[n[3]] ?? 2000); q.value = ''; found.replaceChildren(); q.blur(); try { history.replaceState(null, '', '#' + links.get(n)); } catch { /* the frame may refuse */ } };
   const what: Record<string, string> = { area: 'Area', metro: 'Metro station', rail: 'Railway station', lake: 'Lake', park: 'Park or campus', mark: 'Landmark' };
-  q.oninput = () => found.replaceChildren(...search(names, q.value).map(n => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.textContent = n[0]; s.textContent = what[n[3]] ?? ''; b.append(s); b.onclick = () => visit(n); return b; }));
-  $<HTMLFormElement>('seek').onsubmit = e => { e.preventDefault(); const n = search(names, q.value, 1)[0]; if (n) visit(n); };
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-go]')) b.onclick = () => { const [x, y, f, a, t] = b.dataset.go!.split(',').map(Number); goTo(x, y, f, a, t); };
+  const near = (n: Name) => names.filter(a => a[3] === 'area' && a[4] === 1 && a !== n).sort((a, b) => Math.hypot(a[1] - n[1], a[2] - n[2]) - Math.hypot(b[1] - n[1], b[2] - n[2]))[0];
+  function look(): void {
+    const hits = search(names, q.value);
+    if (!hits.length) { found.textContent = q.value.trim() ? 'No place found with that name.' : ''; wake(); return; }
+    found.replaceChildren(...hits.map(n => {
+      const b = document.createElement('button'), s = document.createElement('small'), twin = hits.some(o => o !== n && o[0] === n[0]);
+      b.type = 'button'; b.textContent = n[0]; s.textContent = (what[n[3]] ?? '') + (twin ? `, near ${near(n)[0]}` : ''); b.append(s); b.onclick = () => visit(n); return b;
+    })); wake();
+  }
+  q.oninput = look;
+  const seek = () => { const n = search(names, q.value, 1)[0]; if (n) visit(n); else look(); };
+  $<HTMLFormElement>('seek').onsubmit = e => { e.preventDefault(); seek(); };
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-go]')) b.onclick = () => { const [x, y, f, a, t] = b.dataset.go!.split(',').map(Number); shut(); goTo(x, y, f, a, t); };
+  $('all').onclick = () => { shut(); const v = Math.tan((cam.fov * Math.PI) / 360); goTo(SIZE / 2 - (W > 900 ? 5200 : 0), SIZE / 2 - 1500, Math.min(ctl.maxDistance, 19500 / Math.min(v, v * cam.aspect)), 0, 0.42); };
   for (const k of Object.keys(on) as (keyof typeof on)[]) { const c = $<HTMLInputElement>(k); c.checked = on[k]; c.onchange = () => { on[k] = c.checked; u.uDrains.value = on.drains ? 1 : 0; shadowDirty = true; wake(); }; }
   $('hour').oninput = () => light(num('hour'));
-  $('lift').oninput = () => { u.uEx.value = num('lift'); $('liftsay').textContent = num('lift') === 1 ? 'true height' : `${num('lift')} times`; ctl.target.y = groundY(ctl.target.x, ctl.target.z); shadowDirty = true; choice(null); wake(4); };
-  $('home').onclick = () => goTo(...HOME);
-  $('menu').onclick = () => { const o = $('panel').classList.toggle('open'); $('menu').setAttribute('aria-expanded', String(o)); };
+  $('lift').oninput = () => { u.uEx.value = num('lift'); $('liftsay').textContent = num('lift') === 1 ? 'true height' : `${num('lift')} times`; $('lift').setAttribute('aria-valuetext', $('liftsay').textContent!); shadowDirty = true; choice(null); wake(4); };
+  $('home').onclick = () => { shut(); goTo(...HOME); };
+  $('menu').onclick = () => { const o = $('panel').classList.toggle('open'); $('menu').setAttribute('aria-expanded', String(o)); $('menu').textContent = o ? 'Close' : 'Controls'; wake(); };
 
   // ---- the loop: draws only when something changed
   const HOME: [number, number, number, number, number] = [14550, 15750, 1500, -0.75, 1.24];
-  goTo(...HOME, true); light(num('hour')); size(); feed();
-  const open = () => { const n = names.find(n => slug(n[0]) === location.hash.slice(1)); if (n) visit(n); }; if (location.hash.length > 1) open(); addEventListener('hashchange', open);
+  goTo(...HOME, true); light(num('hour')); size();
+  const open = () => { const n = names.find(n => links.get(n) === location.hash.slice(1)); if (n) visit(n); }; if (early && q.value) seek(); else if (location.hash.length > 1) open(); if (fly) { const f = fly as { b: T.Vector3; q: T.Vector3 }; ctl.target.copy(f.b); cam.position.copy(f.q); fly = null; }
+  addEventListener('hashchange', open); ctl.update(); cam.updateMatrixWorld(); choose(); feed();
   let last = performance.now(), slow = 0, fast = 0, lastEye = new T.Vector3();
   gl.setAnimationLoop(now => {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -360,14 +390,15 @@ async function start(): Promise<void> {
     ctl.update();
     if (dirty <= 0) return;
     dirty--;
-    ctl.target.x = Math.min(HALF, Math.max(-HALF, ctl.target.x)); ctl.target.z = Math.min(HALF, Math.max(-HALF, ctl.target.z));
+    const tx = Math.min(HALF, Math.max(-HALF, ctl.target.x)), tz = Math.min(HALF, Math.max(-HALF, ctl.target.z)), ty = fly ? ctl.target.y : ctl.target.y + (groundY(tx, tz) - ctl.target.y) * 0.25;
+    const by = new T.Vector3(tx - ctl.target.x, ty - ctl.target.y, tz - ctl.target.z); if (by.lengthSq() > 0.01) { ctl.target.add(by); cam.position.add(by); wake(); }
     const floor = groundY(cam.position.x, cam.position.z) + 12; if (cam.position.y < floor) cam.position.y = floor;
-    const far = cam.position.distanceTo(ctl.target); cam.near = Math.max(1.5, Math.min(far * 0.02, (cam.position.y - floor + 12) * 0.25)); cam.far = 70000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const far = cam.position.distanceTo(ctl.target); cam.near = Math.max(1.5, Math.min(far * 0.02, (cam.position.y - floor + 12) * 0.25)); cam.far = 120000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     u.uFog.value = 1 / (24000 + Math.max(0, cam.position.y - floor) * 6);
     (u.uEye.value as T.Vector3).copy(cam.position); choose();
     if (shadowDirty || lastEye.distanceTo(cam.position) > far * 0.02) { shadows(); shadowDirty = false; lastEye.copy(cam.position); }
     (u.uProj.value as T.Matrix4).copy(cam.projectionMatrix); (u.uView.value as T.Matrix4).copy(cam.matrixWorldInverse); (u.uInv.value as T.Matrix4).copy(pv).invert();
-    gl.clear(); gl.render(scene, dummy); drawNames(pen, W, H, list, where, u.uNight.value as number, on); feed(); brush();
+    gl.clear(); gl.render(scene, dummy); drawNames(pen, W, H, list, where, u.uNight.value as number, on, covered(), cam.position.y - floor + 12); feed(); brush();
     if (document.body.dataset.detail) u.uDetail.value = Number(document.body.dataset.detail); // fixed, for tests
     else if (dt > 0.045 && dirty > 0) { if (++slow > 12 && (u.uDetail.value as number) > 170) { u.uDetail.value = (u.uDetail.value as number) * 0.85; slow = 0; } fast = 0; } else if (dt < 0.02 && dirty > 0) { if (++fast > 90 && (u.uDetail.value as number) < (small ? 330 : 620)) { u.uDetail.value = (u.uDetail.value as number) * 1.1; fast = 0; } slow = 0; }
     document.body.dataset.ready = `${loaded}/${cells.length} ${cells.filter(c => c.seen && c.px < c.want && c.buf).length} ${gl.info.render.triangles}`;
@@ -375,4 +406,5 @@ async function start(): Promise<void> {
   (window as any).city = { goTo, light, wake };
   const n = info.stats; $('facts').textContent = `${n.buildings.toLocaleString('en-IN')} buildings. Heights: ${Math.round(100 * n.height_google / n.buildings)}% estimated from 2023 satellite pictures, ${Math.round(100 * (n.height_floors + n.height_map) / n.buildings)}% from mapped floors or heights, ${Math.round(100 * n.height_guess / n.buildings)}% guessed from the buildings around them.`;
 }
-start().catch(e => { console.error(e); say('The city did not load. Reload the page to try again.'); });
+$<HTMLFormElement>('seek').onsubmit = e => { e.preventDefault(); early = true; };
+start().catch(e => { broken = true; console.error(e); say('The city did not load. Reload the page to try again.'); });

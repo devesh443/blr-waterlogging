@@ -3,11 +3,11 @@ import { metres, TILE, type Tile } from './tile.ts';
 export interface Hit { t: number; x: number; y: number; h: number; kind: number }
 type V = [number, number, number];
 
-/** The first building a ray meets in one tile. The ray is in metres from the tile's corner: x east, y north, z up. */
-export function pickBox(tile: Tile, o: V, d: V, ground: (x: number, y: number) => number, best: number): Hit | null {
+/** The first building a ray meets in one tile, among the first `boxes` and `polys`, which are the ones drawn. The ray is in metres from the tile's corner: x east, y north, z up. */
+export function pickBox(tile: Tile, o: V, d: V, ground: (x: number, y: number) => number, best: number, boxes = tile.boxes.n, polys = tile.polys.n): Hit | null {
   const b = tile.boxes;
   let hit: Hit | null = null;
-  for (let i = 0; i < b.n; i++) {
+  for (let i = 0; i < boxes; i++) {
     const cx = metres(b.x[i]), cy = metres(b.y[i]), a = (b.a[i] / 256) * Math.PI, c = Math.cos(a), s = Math.sin(a);
     const w = b.w[i] / 8, l = b.d[i] / 8, rx = o[0] - cx, ry = o[1] - cy, r = Math.hypot(w, l);
     const m = d[0] * d[0] + d[1] * d[1];
@@ -25,7 +25,7 @@ export function pickBox(tile: Tile, o: V, d: V, ground: (x: number, y: number) =
     if (t0 <= t1 && t0 < best) { best = t0; hit = { t: t0, x: cx, y: cy, h, kind: b.kind[i] }; }
   }
   const P = tile.polys;
-  for (let i = 0, at = 0; i < P.n; at += P.pts[i], i++) {
+  for (let i = 0, at = 0; i < polys; at += P.pts[i], i++) {
     const n = P.pts[i];
     let sx = 0, sy = 0;
     for (let j = 0; j < n; j++) { sx += P.x[at + j]; sy += P.y[at + j]; }

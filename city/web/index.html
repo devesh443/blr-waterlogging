@@ -22,11 +22,11 @@ h1{font-size:30px;line-height:1;font-weight:700;margin:2px 0 10px;letter-spacing
 #found button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center;text-align:left;border-bottom:1px solid var(--rule)}#found small{color:var(--soft);font-size:14px;flex:none}
 .go{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.go button{min-height:44px;padding:0 13px;border:1.5px solid var(--rule);border-radius:22px;font-weight:600}
 .go button:hover,#found button:hover{color:var(--metro)}
-.row{display:block;margin-top:12px}.row span{display:flex;justify-content:space-between;font-weight:600}.row output{font-weight:400;color:var(--soft)}
+.wide{grid-column:1/-1}#found{color:var(--soft)}#found button{color:var(--ink)}.row{display:block;margin-top:8px}.row span{display:flex;justify-content:space-between;font-weight:600}.row output{font-weight:400;color:var(--soft)}
 input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--metro)}
-fieldset{border:0;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr}legend{font-weight:600;padding:0}
+fieldset{border:0;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr}legend{font-weight:600;padding:0}
 fieldset label{display:flex;gap:9px;align-items:center;min-height:44px}fieldset input{width:20px;height:20px;margin:0;accent-color:var(--metro)}
-details{border-top:1px solid var(--rule);margin-top:10px;padding-top:4px;font-size:15px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}details p{margin:0 0 10px}details a{color:var(--metro)}
+details{border-top:1px solid var(--rule);margin-top:4px;padding-top:2px;font-size:15px}@media(min-width:901px){fieldset label{min-height:36px}}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}details p{margin:0 0 10px}details a{color:var(--metro)}
 #menu{display:none}
 #card{position:absolute;right:16px;top:16px;width:290px;background:var(--paper);border-radius:14px;padding:14px 18px;box-shadow:0 8px 30px rgba(20,10,0,.28)}#card h2{font-size:20px;line-height:1.15;margin:0 34px 4px 0}#card p{margin:0 0 4px}#cardhow{color:var(--soft);font-size:15px}
 #close{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:24px}
@@ -35,7 +35,7 @@ details{border-top:1px solid var(--rule);margin-top:10px;padding-top:4px;font-si
 @media(max-width:900px){
 #panel{left:10px;right:10px;top:10px;width:auto;max-width:460px;padding:10px 14px;max-height:calc(100% - 20px)}#panel:not(.open)>:not(.top):not(#seek):not(#found){display:none}
 .top{display:flex;justify-content:space-between;align-items:center}h1{font-size:24px;margin:0}#menu{display:block;min-height:44px;padding:0 4px;font-weight:600;color:var(--metro)}
-#card{left:10px;right:10px;top:auto;bottom:10px;width:auto}#foot{font-size:13px;padding:5px 12px}#load{bottom:12px;white-space:nowrap}}
+#card{left:10px;right:10px;top:auto;bottom:10px;width:auto}#foot{font-size:13px;padding:5px 12px}#load{bottom:12px;}#panel.open{max-height:58%}}
 </style>
 </head>
 <body>
@@ -45,36 +45,38 @@ details{border-top:1px solid var(--rule);margin-top:10px;padding-top:4px;font-si
 <section id="panel">
 <div class="top"><h1>Bengaluru in 3D</h1><button id="menu" type="button" aria-expanded="false" aria-controls="panel">Controls</button></div>
 <form id="seek"><input id="find" type="search" autocomplete="off" placeholder="Search a place or lake" aria-label="Search a place, lake or metro station"><button>Go</button></form>
-<div id="found"></div>
+<div id="found" aria-live="polite"></div>
 <div class="go">
 <button type="button" id="home">City centre</button>
-<button type="button" data-go="14600,14900,900,0.4,1.15">MG Road</button>
+<button type="button" data-go="16100,16250,900,0.4,1.15">MG Road</button>
 <button type="button" data-go="22700,12200,3600,-0.7,1.12">Bellandur Lake</button>
 <button type="button" data-go="17700,9900,1100,0.6,1.1">Silk Board</button>
 <button type="button" data-go="14200,23800,1500,-0.4,1.12">Hebbal</button>
-<button type="button" data-go="17500,17500,26000,0,0.75">Whole city</button>
+<button type="button" id="all">Whole city</button>
 </div>
 <label class="row" for="hour"><span>Time of day <output id="clock">4:30 pm</output></span><input id="hour" type="range" min="5" max="23" step="0.25" value="16.5"></label>
-<label class="row" for="lift"><span>Hills and valleys <output id="liftsay">true height</output></span><input id="lift" type="range" min="1" max="8" step="1" value="1"></label>
+<label class="row" for="lift"><span>Hills and valleys <output id="liftsay">true height</output></span><input id="lift" type="range" min="1" max="5" step="1" value="1"></label>
 <fieldset><legend>Show</legend>
 <label><input id="buildings" type="checkbox">Buildings</label><label><input id="trees" type="checkbox">Trees</label>
-<label><input id="metro" type="checkbox">Metro, flyovers</label><label><input id="drains" type="checkbox">Drains, lakes</label>
+<label><input id="metro" type="checkbox">Metro, flyovers</label>
 <label><input id="places" type="checkbox">Place names</label><label><input id="shadows" type="checkbox">Shadows</label>
+<label class="wide"><input id="drains" type="checkbox">Highlight drains and lakes</label>
 </fieldset>
 <details><summary>How to move</summary><p>Drag to move. Right-drag, or two fingers, to turn and tilt. Scroll or pinch to zoom. On a keyboard: arrows or W A S D to move, Q and E to turn, R and F to zoom. Tap a building to see its height.</p></details>
 <details><summary>What is real, and what is drawn</summary>
 <p id="facts"></p>
 <p>Building outlines, roads, metro, lakes and drains come from open maps, and some are missing or out of date. Ground heights are a 30 m estimate. Trees stand where satellite pictures, some of them years old, showed tall green cover.</p>
+<p>Some metro lines shown, such as the Blue Line, may still be under construction. The tallest towers often read too low. The model covers a square of 35 by 35 km.</p>
 <p><b>Drawn, not known:</b> wall colours, windows and lights, road widths, and how high each flyover and metro line stands.</p>
 <p>It shows no floods, no water depth and no forecast. Do not use it to judge a building or a plot.</p></details>
 <details><summary>Sources and licences</summary>
 <p>Buildings, roads, water and names: <a href="https://overturemaps.org">Overture Maps Foundation</a>, release 2026-12-16, with © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Google Open Buildings and Microsoft. The map files behind this page are open under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.</p>
-<p>Building heights: <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a>, 2023. Trees: <a href="https://registry.opendata.aws/dataforgood-fb-forests/">canopy height maps by Meta and WRI</a>, source imagery © Maxar. Ground: <a href="https://zenodo.org/records/25388087">GEDTM30 by OpenGeoHub</a>. All three <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed to fit this page.</p></details>
+<p>Building heights: <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a>, 2023 (<a href="https://arxiv.org/abs/2310.11622">method</a>), made from Copernicus Sentinel data. Trees: <a href="https://registry.opendata.aws/dataforgood-fb-forests/">canopy height maps by Meta and WRI</a>, source imagery © 2016 Maxar, accessed 23 December 2026. Ground: <a href="https://zenodo.org/records/18887460">GEDTM30 v1.2 by OpenGeoHub</a>. All three <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed to fit this page.</p></details>
 </section>
-<section id="card" hidden><button id="close" type="button" aria-label="Close">×</button><h2 id="cardname"></h2><p id="cardsize"></p><p id="cardhow"></p></section>
+<section id="card" aria-live="polite" hidden><button id="close" type="button" aria-label="Close">×</button><h2 id="cardname"></h2><p id="cardsize"></p><p id="cardhow"></p></section>
 <div id="load" role="status">Loading the ground</div>
 </main>
-<footer id="foot"><b>Research prototype. Not an official warning.</b><span>© OpenStreetMap contributors, Overture, Google, Microsoft, Meta, WRI, OpenGeoHub</span></footer>
+<footer id="foot"><b>Research prototype. Not an official warning.</b><span>© OpenStreetMap contributors, Overture, Google, Microsoft, Meta, WRI, Maxar, OpenGeoHub</span></footer>
 <script type="module" src="main.js"></script>
 </body>
 </html>

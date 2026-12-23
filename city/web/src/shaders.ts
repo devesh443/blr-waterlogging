@@ -10,12 +10,12 @@ vec3 place(vec2 p, float up) { return vec3(p.x - HALF, up, HALF - p.y); }
 const LIGHT = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
 uniform vec3 uSun, uSunCol, uSky, uHaze, uEye; uniform float uNight, uFog, uShade;
-uniform sampler2D uShadow; uniform mat4 uSunMat; uniform float uTexel, uBias;
+uniform sampler2D uShadow; uniform mat4 uSunMat; uniform float uTexel, uBias, uStep;
 in vec3 vPos; out vec4 outCol;
 float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float lit(vec3 n) {
   if (uShade < 0.5) return 1.0;
-  vec4 q = uSunMat * vec4(vPos + n * 0.8, 1.0); vec3 c = q.xyz * 0.5 + 0.5;
+  vec4 q = uSunMat * vec4(vPos + n * max(0.8, 1.9 * uStep), 1.0); vec3 c = q.xyz * 0.5 + 0.5;
   if (any(lessThan(c.xy, vec2(0.002))) || any(greaterThan(c.xy, vec2(0.998))) || c.z > 1.0) return 1.0;
   float s = 0.0;
   for (int i = 0; i < 9; i++) { vec2 o = vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * uTexel * 1.1; s += step(c.z - uBias, texture(uShadow, c.xy + o).r); }
@@ -30,6 +30,7 @@ vec3 finish(vec3 c) {
   float r = distance(vPos, uEye); float f = 1.0 - exp(-pow(r * uFog, 1.35));
   vec3 dir = (vPos - uEye) / max(r, 1.0);
   vec3 haze = mix(uHaze, uSunCol * 0.6 + uHaze * 0.5, pow(max(dot(dir, uSun), 0.0), 8.0) * 0.35 * (1.0 - uNight));
+  vec2 rim = 17500.0 - abs(vPos.xz); f = max(f, 1.0 - smoothstep(0.0, 1400.0, min(rim.x, rim.y)));
   c = mix(c, haze, clamp(f, 0.0, 1.0));
   c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
   return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -87,7 +88,7 @@ void main() {
   float g = groundAt(at);
   float k = grow(h * sqrt(wd.x * wd.y), distance(uEye, place(at, g)));
   mat2 r = mat2(cos(a), sin(a), -sin(a), cos(a));
-  vec2 p = at + r * (position.xy * wd); float z = position.z > 0.5 ? h * k : -4.0;
+  vec2 p = at + r * (position.xy * wd); float z = position.z > 0.5 ? h * k : -4.0 - (uEx - 1.0) * 0.07 * length(wd);
   if (k <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
   vPos = place(p, g + z); vec2 n = r * normal.xy; vN = vec3(n.x, normal.z, -n.y);
   float along = abs(normal.x) > 0.5 ? (position.y + 0.5) * wd.y : (position.x + 0.5) * wd.x;
@@ -99,26 +100,27 @@ void main() {
 export const boxFS = LIGHT + FACADE;
 
 export const polyVS = COMMON + GROW + /* glsl */ `
-in vec2 aP; in vec2 aZ; in vec2 aC; in float aRun; in vec3 aN; in vec3 aK;
+in vec2 aP; in vec2 aZ; in vec2 aC; in float aRun; in vec3 aK; // aK: facing, kind + 256 * seed, side in 0.1 m
 uniform vec2 uO; uniform vec4 uPick;
 out vec3 vN, vPos; out vec4 vWall; flat out vec3 vId; flat out float vPick;
 void main() {
   vec2 at = aC * 3000.0 - 250.0 + uO, p = aP * 3000.0 - 250.0 + uO; float h = aZ.y * 0.1, z = aZ.x * 0.1, g = groundAt(at);
-  float k = grow(h * aK.z * 0.5, distance(uEye, place(at, g)));
+  float k = grow(h * aK.z * 0.1, distance(uEye, place(at, g)));
   if (k <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
-  if (z <= 0.0) z = -4.0; else z *= k;
-  vPos = place(p, g + z); vN = vec3(aN.x, aN.z, -aN.y); vWall = vec4(aRun * 0.1, z, h, 0.0);
-  vId = vec3(mod(aK.x, 16.0), aK.y / 255.0, 0.0); vPick = (uPick.w > 0.5 && distance(at, uPick.xy) < 0.3) ? 1.0 : 0.0;
+  if (z <= 0.0) z = min(-4.0, groundAt(p) - g - 1.0); else z *= k;
+  float turn = aK.x / 65534.0 * 6.2831853, kind = mod(aK.y, 256.0);
+  vPos = place(p, g + z); vN = aK.x > 65534.5 ? vec3(0.0, 1.0, 0.0) : vec3(cos(turn), 0.0, -sin(turn)); vWall = vec4(aRun * 0.1, z, h, 0.0);
+  vId = vec3(mod(kind, 16.0), floor(aK.y / 256.0) / 255.0, 0.0); vPick = (uPick.w > 0.5 && distance(at, uPick.xy) < 0.3) ? 1.0 : 0.0;
   gl_Position = uProj * uView * vec4(vPos, 1.0);
 }`;
 export const polyFS = boxFS;
 
 export const groundVS = COMMON + /* glsl */ `
-in vec2 position; uniform vec2 uO; out vec3 vPos, vN; out vec2 vUv;
+in vec3 position; uniform vec2 uO; out vec3 vPos, vN; out vec2 vUv;
 void main() {
-  vec2 p = position * 2500.0 + uO; float g = groundAt(p), e = 35.0;
+  vec2 p = position.xy * 2500.0 + uO; float g = groundAt(p), e = 35.0;
   vN = normalize(vec3(groundAt(p - vec2(e, 0.0)) - groundAt(p + vec2(e, 0.0)), 2.0 * e, groundAt(p + vec2(0.0, e)) - groundAt(p - vec2(0.0, e))));
-  vPos = place(p, g); vUv = vec2(position.x, 1.0 - position.y); gl_Position = uProj * uView * vec4(vPos, 1.0);
+  vPos = place(p, g - position.z * 12.0 * uEx); vUv = vec2(position.x, 1.0 - position.y); gl_Position = uProj * uView * vec4(vPos, 1.0);
 }`;
 export const groundFS = LIGHT + /* glsl */ `
 in vec3 vN; in vec2 vUv; uniform sampler2D uMap, uMask; uniform float uReady, uDrains, uTime;
@@ -167,6 +169,7 @@ in vec3 vN; flat in float vK;
 void main() {
   vec3 n = normalize(vN), c = lin(vK > 1.5 ? vec3(.74,.72,.69) : vK > 0.5 ? vec3(.80,.78,.74) : vec3(.50,.49,.47));
   if (vK == 1.0 && n.y > 0.5) c = lin(vec3(.58,.55,.52));
+  if (vK > 1.5) c = mix(c, lin(vec3(.52,.51,.49)), smoothstep(350.0, 1100.0, distance(vPos, uEye)));
   vec3 g = n.y > 0.5 && vK < 0.5 ? vec3(1.0,.58,.22) * uNight * 0.13 : vec3(0.0);
   outCol = vec4(finish(shade(c, n, n.y < -0.5 ? 0.35 : 0.9) + g), 1.0);
 }`;

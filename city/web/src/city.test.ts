@@ -5,7 +5,7 @@ import { COUNT, SPAN, MARGIN, boxSize, countBig, decode, fromText, heightFrom, m
 import { polyMesh } from './mesh.ts';
 import { pickBox } from './pick.ts';
 import { sun } from './sun.ts';
-import { search, slug, sortNames, visibleAt, type Name } from './names.ts';
+import { search, slug, sortNames, uniqueSlugs, visibleAt, type Name } from './names.ts';
 
 const q = (m: number) => Math.round(((m + MARGIN) / SPAN) * 65535);
 /** A made-up tile: one 10 x 20 m box, 12 m tall, at (1000, 1000), and one L-shaped building at (2000, 2000). */
@@ -31,12 +31,12 @@ test('a tile reads back as it was written', () => {
 });
 
 test('an L-shaped roof covers its true area, and its walls face outward', () => {
-  const t = decode(madeUp()), m = polyMesh(t.polys), v = new Uint16Array(m.verts), n = new Int8Array(m.verts); let area = 0;
+  const t = decode(madeUp()), m = polyMesh(t.polys), v = new Uint16Array(m.verts), u = new Uint16Array(m.verts); let area = 0;
   const P = (i: number) => [metres(v[i * 10]), metres(v[i * 10 + 1])];
   for (let k = 36; k < m.index.length; k += 3) { const [a, b, c] = [P(m.index[k]), P(m.index[k + 1]), P(m.index[k + 2])]; area += ((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2; }
   assert.ok(Math.abs(area - 400) < 5, `roof ${area}`);
   let checked = 0;
-  for (let w = 0; w < 6; w++) { const [x0, y0] = P(w * 4), [x1, y1] = P(w * 4 + 1), nx = n[w * 4 * 20 + 14] / 127, ny = n[w * 4 * 20 + 15] / 127, x = (x0 + x1) / 2 + nx - 2000, y = (y0 + y1) / 2 + ny - 2000; assert.ok(!((x > 0 && x < 20 && y > 0 && y < 10) || (x > 0 && x < 10 && y > 0 && y < 30)), `wall ${w} faces inward`); checked++; }
+  for (let w = 0; w < 6; w++) { const [x0, y0] = P(w * 4), [x1, y1] = P(w * 4 + 1), turn = (u[w * 4 * 10 + 7] / 65534) * 2 * Math.PI, nx = Math.cos(turn), ny = Math.sin(turn), x = (x0 + x1) / 2 + nx - 2000, y = (y0 + y1) / 2 + ny - 2000; assert.ok(!((x > 0 && x < 20 && y > 0 && y < 10) || (x > 0 && x < 10 && y > 0 && y < 30)), `wall ${w} faces inward`); checked++; }
   assert.equal(checked, 6);
 });
 
@@ -73,4 +73,20 @@ test('every real tile is whole and sorted', { skip: !existsSync(real) }, () => {
     }
   }
   assert.ok(n > 1_300_000, `${n} buildings`);
+});
+
+test('each link opens one place', () => {
+  const N: Name[] = [['Kalkere', 1, 1, 'area', 2], ['Kalkere', 2, 2, 'area', 2], ['Hebbal', 0, 0, 'area', 1]];
+  assert.deepEqual([...uniqueSlugs(N).values()], ['kalkere', 'kalkere-2', 'hebbal']);
+});
+
+test('a building that is not drawn cannot be tapped', () => {
+  assert.equal(pickBox(decode(madeUp()), [1000, 1000, 100], [0, 0, -1], () => 0, 1e4, 0, 0), null);
+});
+
+const names = new URL('../dist/names.json', import.meta.url);
+test('each quick button goes to the place it names', { skip: !existsSync(names) }, () => {
+  const all = JSON.parse(readFileSync(names, 'utf8')) as Name[], html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), at: Record<string, string> = { 'Silk Board': 'Central Silk Board' }; let n = 0;
+  for (const [, x, y, text] of html.matchAll(/data-go="(\d+),(\d+)[^"]*">([^<]+)</g)) { const p = all.filter(p => p[0] === (at[text] ?? text)).map(p => Math.hypot(p[1] - +x, p[2] - +y)); assert.ok(Math.min(...p) < 1500, `${text}: ${Math.min(...p)}`); n++; }
+  assert.equal(n, 4);
 });

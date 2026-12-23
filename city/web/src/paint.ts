@@ -7,10 +7,10 @@ const AREA: Record<number, string> = {
 /** Width in metres and colour by kind of road. Widths are drawn by road class, not measured. */
 export const ROAD: Record<number, [number, string]> = {
   1: [16, '#6e6d6b'], 2: [14, '#72716e'], 3: [12, '#767571'], 4: [9.5, '#7c7b76'], 5: [8, '#83817b'], 6: [5.5, '#8d8a82'], 7: [4.5, '#96928a'],
-  8: [3.6, '#99958c'], 9: [4, '#b8ad9a'], 10: [2, '#b3a68c'], 12: [9, '#55534f'], 20: [5, '#8a7f72'], 21: [8, '#9c978d'],
+  8: [3.6, '#99958c'], 9: [4, '#b8ad9a'], 10: [2, '#b3a68c'], 12: [9, '#a79d8c'], 20: [5, '#8a7f72'], 21: [8, '#9c978d'],
   30: [4, '#5f7f80'], 31: [6, '#5a8088'], 32: [12, '#55808c'],
 };
-const ORDER = [30, 31, 32, 10, 9, 8, 7, 20, 6, 5, 4, 3, 2, 1, 12, 21];
+const ORDER = [30, 31, 32, 12, 10, 9, 8, 7, 20, 6, 5, 4, 3, 2, 1, 21];
 
 /** Paints one tile's ground: land, water, roads, and flat footprints so that far-off streets still look built up. */
 export function paint(ctx: Ctx, mask: Ctx, t: Tile, px: number, mpx: number): void {

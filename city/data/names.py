@@ -1,6 +1,8 @@
 """Names with their English form, from Overture."""
 import duckdb,sys
-c=duckdb.connect(); c.execute("INSTALL httpfs;LOAD httpfs;INSTALL spatial;LOAD spatial;SET s3_region='us-west-2';SET http_proxy='127.0.0.1:33219'")
+c=duckdb.connect(); c.execute("INSTALL httpfs;LOAD httpfs;INSTALL spatial;LOAD spatial;SET s3_region='us-west-2'")
+import os
+if os.environ.get('HTTPS_PROXY'): c.execute("SET http_proxy='"+os.environ['HTTPS_PROXY'].split('://')[-1]+"'")
 R='s3://overturemaps-us-west-2/release/2026-12-16.0'
 for th,ty,w in(('divisions','division','true'),('base','water','true'),('base','infrastructure',"class in('subway_station','railway_station','bus_station','airport')"),('base','land_use','true'),('buildings','building',"names.primary is not null"),('transportation','segment',"names.primary is not null and class in('motorway','trunk','primary','secondary')")):
     extra=",population" if ty=='division' else ''
