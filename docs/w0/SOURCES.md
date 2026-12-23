@@ -68,6 +68,7 @@ matter are quoted.
 | Site | Class | Terms |
 |---|---|---|
 | newstrailindia.com, eedina.com, thesouthfirst.com, mangalorean.com, varthabharati.in, countryandpolitics.in, kannadadunia.com, indiapost.com, tribuneindia.com, pragativahini.com, sakshipost.com, samyuktakarnataka.in, xpresstimes.in, starofmysore.com | A | No terms of use found, or nothing in them against reading or citing |
+| bengaluruvartha.in, newsbengaluru.com, vishwavani.news, saakshatv.com, ensuddi.com, residentswatch.in, naanugauri.com, freedomtvlive.com | A | Found on 23 December. No terms of use found, or nothing in them against reading or citing. newsbengaluru.com shows "You cannot copy content of this page" |
 | newsonair.gov.in | A | Public broadcaster. No terms of use found, only a privacy policy |
 | [A 2021 paper](https://www.internationaljournalssrg.org/IJECE/2021/Volume8-Issue1/IJECE-V8I1P106.pdf), internationaljournalssrg.org | A | Open access, CC BY-NC-ND. The one record of 2014 |
 | ibcworldnews.com, worldnews24x7.tv, eesanje.com, orissapost.com | A | No terms of use found. Records of 2026 only |

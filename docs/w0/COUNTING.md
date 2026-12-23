@@ -88,3 +88,12 @@ table above, terms that exist but could not be read mean class C.
 
 The public files hold no text from any article. The private working rows keep one short quote each, so that a reader can check
 them.
+
+**Sites added on 23 December.** Class A: bengaluruvartha.in, newsbengaluru.com (which shows "You cannot copy content of this page"),
+vishwavani.news, saakshatv.com, ensuddi.com, residentswatch.in, naanugauri.com, freedomtvlive.com. Most were read for terms before their
+articles, as the rule asks. Class C: telanganatoday.com (its `robots.txt` keeps some AI readers out), vijayavani.net, guaranteenews.com,
+kannadavahini.com, suddikanaja.com, and Janaagraha's complaint data, whose site terms came back empty.
+
+**Why newstrailindia.com stays in class A.** On 23 December it answered 45 requests for old list pages with an error (HTTP 409). We read that as "too many
+requests", because other pages opened in between, and stopped. urbanacres.in refused its home page and then everything, so it is class C. If newstrailindia.com were left out, the
+map would still pass, with 22 spots.

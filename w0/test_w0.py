@@ -138,3 +138,15 @@ def test_a_site_whose_terms_cannot_be_read_is_not_counted(tmp_path):
     f = tmp_path / "r.jsonl"
     f.write_text(json.dumps(dict(full("X", "2024-05-01", src="https://newsfirstprime.com/a"), site="newsfirstprime.com")))
     assert count.load([f])[0]["site_class"] == "C"
+
+
+def test_second_count_joins_the_doubtful_pairs_and_drops_a_closed_site(tmp_path):
+    import json
+    import count2
+    a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    a.write_text(json.dumps(full("SJP Road", "2024-05-01", src="https://x.in/1", )| {"place": "SJP Road"}))
+    b.write_text("\n".join(json.dumps(r) for r in (
+        full("Mysuru Road at KR Market", "2024-05-01") | {"place": "KR Market"},
+        full("Silk Board junction", "2024-05-01") | {"place": "Silk Board", "site": "telanganatoday.com"})))
+    old, fresh = count2.second([a], [b])
+    assert old[0]["stretch"] == fresh[0]["stretch"] and fresh[1]["site_class"] == "C"

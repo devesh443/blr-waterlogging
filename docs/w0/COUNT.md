@@ -1,4 +1,6 @@
-# The count
+# The first count
+
+**Superseded for the records map by the second count, `COUNT2.md`.** Kept as it was, because it was frozen before any rain was seen.
 
 **Research prototype. Not an official warning.** "Reported" never means "flooded only then", and no report never means no
 water.
@@ -86,48 +88,10 @@ A row is one place on one page.
 **2014 to 2021 is almost empty.** The closed sites and the state's reports would matter there. It is not proof of fewer floods.
 2026 is counted apart, as the minimum says.
 
-## By spot, 3 or more storms, 2014 to 2025
+## By spot
 
-In order of name. More storms can simply mean more reporters.
-
-| Spot | Storms | By year | Storms, A only |
-|---|---|---|---|
-| Anand Rao Circle and underpass | 7 | 2014: 1, 2022: 5, 2023: 1 | 1 |
-| Anil Kumble Circle, MG Road | 9 | 2021: 1, 2022: 1, 2023: 2, 2024: 4, 2025: 1 | 4 |
-| Ballari Road at Hunasamaranahalli | 4 | 2024: 3, 2025: 1 | 3 |
-| Ballari Road, Sanjaynagar Cross to CBI flyover *(one year only, so not in the 32)* | 4 | 2024: 4 | 2 |
-| Bhadrappa Layout / Devinagar railway underpass | 4 | 2023: 1, 2024: 3 | 3 |
-| Cantonment railway underpass | 4 | 2023: 2, 2024: 2 | 3 |
-| Cauvery Junction underpass (Magic Box) | 3 | 2023: 1, 2024: 2 | 0 |
-| Hebbal flyover | 13 | 2020: 1, 2023: 1, 2024: 10, 2025: 1 | 10 |
-| Hosur Road at Rupena Agrahara | 4 | 2023: 1, 2024: 1, 2025: 2 | 4 |
-| Hosur Road at Veerasandra | 4 | 2015: 1, 2024: 1, 2025: 2 | 1 |
-| KR Circle and underpass | 6 | 2022: 2, 2023: 2, 2024: 1, 2025: 1 | 2 |
-| Kodigehalli railway underpass | 3 | 2021: 1, 2024: 2 | 1 |
-| Kogilu Cross | 4 | 2021: 1, 2023: 1, 2024: 1, 2025: 1 | 1 |
-| Kuvempu Circle, Outer Ring Road | 3 | 2023: 1, 2025: 2 | 1 |
-| Madiwala underpass (Ayyappa temple) | 3 | 2024: 2, 2025: 1 | 2 |
-| Mekhri Circle | 5 | 2022: 2, 2023: 1, 2024: 1, 2025: 1 | 3 |
-| Mysuru Road at Gali Anjaneya temple | 4 | 2022: 1, 2023: 1, 2024: 2 | 2 |
-| Mysuru Road at KR Market | 3 | 2024: 2, 2025: 1 | 1 |
-| Nagawara junction and flyover | 7 | 2022: 1, 2023: 1, 2024: 5 | 3 |
-| Nayandahalli junction | 5 | 2017: 1, 2022: 2, 2023: 1, 2025: 1 | 2 |
-| Nrupathunga Road | 4 | 2022: 1, 2023: 3 | 0 |
-| Okalipuram underpass | 18 | 2018: 1, 2020: 1, 2022: 6, 2023: 4, 2024: 6 | 4 |
-| Outer Ring Road at Ecospace | 5 | 2022: 2, 2023: 1, 2024: 1, 2025: 1 | 2 |
-| Outer Ring Road at Kasturi Nagar | 5 | 2023: 3, 2024: 1, 2025: 1 | 5 |
-| Panathur railway underpass | 9 | 2023: 4, 2024: 3, 2025: 2 | 6 |
-| SJP Road | 3 | 2024: 2, 2025: 1 | 2 |
-| Sakra Hospital Road | 3 | 2023: 1, 2024: 2 | 3 |
-| Sankey Road underpass (Seven Ministers Quarters) | 3 | 2017: 1, 2023: 1, 2024: 1 | 2 |
-| Shivananda Circle and underpass | 21 | 2017: 2, 2020: 1, 2022: 6, 2023: 6, 2024: 5, 2025: 1 | 5 |
-| Silk Board junction | 11 | 2016: 1, 2022: 3, 2023: 1, 2024: 3, 2025: 3 | 5 |
-| Sultanpet Main Road | 4 | 2022: 2, 2024: 2 | 1 |
-| Town Hall and Corporation Circle *(one year only, so not in the 32)* | 3 | 2022: 3 | 0 |
-| Varthur Kodi junction | 3 | 2023: 1, 2024: 1, 2025: 1 | 2 |
-| Windsor Manor underpass | 5 | 2022: 1, 2023: 1, 2024: 3 | 3 |
-
-Another 25 spots have 2 storms and 56 have 1.
+`COUNT2.md` lists the spots, from no-terms sites only. The table that stood here rested partly on sites that allow personal use only. It
+was taken out until they give permission. The owner has it.
 
 ## How far to trust it
 
@@ -145,7 +109,8 @@ Another 25 spots have 2 storms and 56 have 1.
 - **Luck.** With more than 200 records, the minimum asks for this figure. If the records fell evenly by chance over 550 roads,
   about 10 roads would reach 3 storms. The count has 34, of which 32 are in two or more years. Chance is not even in truth: busy
   roads get more reports. So a spot with exactly 3 storms says little.
-- **Completeness.** Two separate searches overlapped enough to suggest that nearly all pages on the permitted sites were found
+- **Completeness. This was wrong:** a day later, one more search found city papers that nobody had read (`COUNT2.md`). What follows compared two
+  searches with the same blind spot. Two separate searches overlapped enough to suggest that nearly all pages on the permitted sites were found
   for 2022, about nine in ten for 2024, and about three in four for 2023 and 2025. This says nothing about the closed
   sites.
 - **Repairs.** No drain work at these spots had a date good enough to split a record before 2026. Undated works are known at some,

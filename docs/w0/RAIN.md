@@ -2,6 +2,8 @@
 
 **Research prototype. Not an official warning.**
 
+**This page covers the first count only.** `COUNT2.md` gives the rain check for the second. The table lacks about 20 event days that came with it.
+
 Joined **after** the rows were frozen (`COUNT.md`), by the rules in `w0/join.py`. Two rules were tightened after the first run: a
 silent gauge is missing, not dry, and a 3-hour figure needs all eight readings.
 

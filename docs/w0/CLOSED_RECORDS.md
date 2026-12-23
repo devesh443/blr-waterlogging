@@ -11,7 +11,7 @@ file and is not in this repository. Order: how much it would change the map (the
 | 4 | **Greater Bengaluru Authority and five city corporations** | Control-room and 1533 complaints; each year's list of flood-prone places; which were repaired | Complaints from 2020 or earlier | **Medium to high** | High: callers |
 | 5 | **The storm-water-drain engineers** | Works with completion dates; yearly underpass inspections | Not found | Medium. No flood dates, but keeps the count fair after repairs | Low |
 | 6 | **Fire and Emergency Services** | Water-pumping calls | Not found | Medium. Mostly basements | **Highest:** callers' homes |
-| 7 | **Janaagraha,** IChangeMyCity | Citizens' complaints. Its [registry entry](https://registry.opendata.aws/ichangemycity/) says no restrictions on use, but marks the data as no longer maintained and points to the project's own site for more licence terms, which we have not read | Not confirmed | Medium. Quality unknown | Medium |
+| 7 | **Janaagraha,** IChangeMyCity | Citizens' complaints. Its [registry entry](https://registry.opendata.aws/ichangemycity/) says no restrictions on use, but marks the data as no longer maintained and points to the project's own site for more licence terms, which came back empty to our reader. A search summary says they ask for written permission. So its data was not opened | Not confirmed | Medium. Quality unknown | Medium |
 | 8 | **India Meteorological Department** | Hourly rain at three stations. Paid, with a signed undertaking | Long | Medium. Only for a rain rule | None |
 | 9 | **KRDCL, NHAI, BMRCL** | Perhaps pump or closure logs for underpasses | Not found | Low to medium | Low |
 

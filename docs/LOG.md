@@ -2,6 +2,34 @@
 
 Newest session first.
 
+## Session 2, 23 December 2026 (more data, and a 3D city)
+
+The owner asked for as much data as may be collected, and for a 3D city.
+
+### Done
+
+- **Three open leads searched.** They changed the W0 answer: the records map passes on no-terms sites alone, with 27 spots. It rests
+  on three papers (`docs/w0/COUNT2.md`).
+- **The by-spot table with personal-use sites was taken out** of `docs/w0/COUNT.md`. It is still in this branch's older versions.
+- **A 3D view of the city** from open data, on its own branch, `w5/3d-city`. It holds no waterlogging record.
+
+### Needs the owner
+
+1. **Start W1 on the no-terms sites?** The chat says yes. This replaces the wait for Asianet.
+2. The letters to KSNDMC and the traffic police still matter most for anything about rain.
+3. Items 5 and 6 of session 1.
+
+### Mistakes and slips
+
+- **3,300 library files (189 MB) were pushed by mistake** to the branches of pull requests 2 and 3. Both branches were rebuilt without them the same
+  day. No earlier commit changed.
+- **The first draft of the second count said 29 spots and claimed too much.** A review brought it to 27.
+- **"Nearly all pages found" was wrong.** The first search missed whole papers, because nobody looked in Malayalam.
+- Readers at times ran three or four downloads at once, not two. One kept asking newstrailindia.com for about ten minutes after it began to refuse.
+- One reader opened a page at a second address after the first was refused. It was empty.
+- Some addresses on news sites were guessed. None on a government site.
+- Names, one house address and some phone numbers were on screen while pages were read. None is in any file kept. Saved pages are deleted.
+
 ## Session 1, 22 December 2026 (stage W0)
 
 ### Done
