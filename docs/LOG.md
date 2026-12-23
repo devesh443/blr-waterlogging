@@ -11,7 +11,19 @@ The owner asked for as much data as may be collected, and for a 3D city.
 - **Three open leads searched.** They changed the W0 answer: the records map passes on no-terms sites alone, with 27 spots. It rests
   on three papers (`docs/w0/COUNT2.md`).
 - **The by-spot table with personal-use sites was taken out** of `docs/w0/COUNT.md`. It is still in this branch's older versions.
-- **A 3D view of the city** from open data, on its own branch, `w5/3d-city`. It holds no waterlogging record.
+- **A 3D view of the city** in `city/`: 1.35 million buildings with estimated heights, roads, flyovers, metro, lakes, drains, trees and
+  ground, all from open data. `city/README.md` has the sources, licences and how good the heights are. A private preview is with the
+  owner. It holds no waterlogging record. Three reviewers found about 45 problems. Nearly all are fixed.
+
+### Decided by the chat, for the owner to overrule
+
+- Buildings on land mapped as military are drawn, but not named or described.
+- Metro lines being built are drawn. Lines only planned are not.
+
+### Not done
+
+- Speed on a real phone or graphics card was not tested. The check machine has neither.
+- The old question on India's map rules stays open: they limit very accurate ground heights. The ground here is a 30 m global estimate.
 
 ### Needs the owner
 

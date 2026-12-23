@@ -30,7 +30,7 @@ floor:
 | 30 or more | 157 | 106 m | 71.5 m |
 
 - Of the 157 buildings with 30 or more floors, 47 read under 15 m. Some may be newer than the 2023 pictures.
-- For 727 buildings with a mapped height, most of them tall, the estimate is typically 10 m off, and a quarter read under half.
+- For 727 buildings with a mapped height, the estimate is typically 10 m off, and a quarter read under half.
 - Google's estimate stops near 100 m, and was tested mainly in North America, Europe and Japan
   ([method](https://arxiv.org/abs/2310.11622)).
 
