@@ -1,0 +1,21 @@
+{
+  "name": "blr-3d-city",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test src/*.test.ts",
+    "build": "esbuild src/main.ts src/worker.ts --bundle --format=esm --target=es2022 --outdir=dist && cp index.html dist/"
+  },
+  "dependencies": {
+    "earcut": "^3.3.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/earcut": "^3.0.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
